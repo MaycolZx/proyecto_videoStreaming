@@ -1,0 +1,22 @@
+# Claves y credenciales (NUNCA subir a GitHub)
+*.pem
+*.key
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Logs y binarios descargados en el servidor
+*.log
+*.tgz
+*.tar.gz
+*.pt
+mediamtx
+mediamtx.yml
+cloudflared
+kafka_*/
+Arquitectura_Kick_Peru_AWS.pdf

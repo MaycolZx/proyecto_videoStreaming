@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kick-Peru Live</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: sans-serif; background:#0f172a; color:#f8fafc; display:flex; height:100vh; }
+    #sidebar { width:220px; flex-shrink:0; background:#1e293b; padding:15px; border-right:1px solid #334155; display:flex; flex-direction:column; overflow-y:auto; }
+    .canal-btn { display:flex; align-items:center; justify-content:space-between; width:100%; padding:10px; margin:6px 0; background:#334155; color:#fff; border:none; border-radius:6px; cursor:pointer; text-align:left; }
+    .canal-btn.active { background:#22c55e; color:#000; font-weight:bold; }
+    .ch-count { font-size:12px; padding:2px 7px; border-radius:999px; background:rgba(15,23,42,0.55); color:#e2e8f0; }
+    .canal-btn.active .ch-count { background:rgba(0,0,0,0.2); color:#000; }
+    .broadcast-box { margin-top:20px; padding-top:15px; border-top:1px solid #334155; }
+    .action-btn { display:block; width:100%; padding:10px; margin:6px 0; border:none; border-radius:6px; cursor:pointer; font-weight:bold; color:#fff; }
+    .btn-cam { background:#2563eb; }
+    .btn-screen { background:#7c3aed; }
+    .btn-stop { background:#dc2626; display:none; }
+    #status-txt { font-size:12px; color:#94a3b8; margin-top:8px; word-break:break-word; }
+    #main { flex:1; min-width:0; display:flex; flex-direction:column; padding:15px; }
+    #channel-header { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; flex-wrap:wrap; }
+    #viewer-badge { display:inline-flex; align-items:center; gap:6px; background:#1e293b; border:1px solid #334155; color:#f8fafc; padding:5px 12px; border-radius:999px; font-size:13px; font-weight:bold; }
+    .live-dot { width:8px; height:8px; border-radius:50%; background:#ef4444; display:inline-block; }
+    video { width:100%; max-height:75vh; min-height:220px; background:#000; border-radius:8px; object-fit:contain; }
+    #stream-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:8px; font-size:13px; color:#94a3b8; }
+    #play-btn { display:none; padding:6px 12px; background:#22c55e; color:#000; border:none; border-radius:6px; font-weight:bold; cursor:pointer; }
+    #alert-box { display:none; background:#dc2626; color:#fff; padding:12px; border-radius:6px; margin-bottom:10px; font-weight:bold; }
+    #chat-panel { width:320px; flex-shrink:0; background:#1e293b; display:flex; flex-direction:column; border-left:1px solid #334155; }
+    #messages { flex:1; overflow-y:auto; padding:12px; font-size:14px; }
+    .msg { margin-bottom:8px; word-break:break-word; }
+    .msg b { color:#4ade80; }
+    #chat-form { display:flex; padding:10px; border-top:1px solid #334155; }
+    #chat-input { flex:1; padding:8px; border-radius:4px; border:none; background:#0f172a; color:#fff; }
+    #chat-form button { margin-left:6px; padding:8px 12px; background:#22c55e; border:none; border-radius:4px; font-weight:bold; cursor:pointer; }
+
+    @media (max-width: 850px) {
+      body { flex-direction:column; height:auto; min-height:100vh; }
+      #main { order:1; width:100%; padding:10px; }
+      video { max-height:45vh; min-height:210px; }
+      #sidebar { order:2; width:100%; border-right:none; border-top:1px solid #334155; padding:10px; }
+      #sidebar h2 { margin:0 0 8px 0; font-size:18px; }
+      .channels-row { display:flex; gap:6px; }
+      .canal-btn { flex:1; text-align:center; margin:0; padding:8px; }
+      .broadcast-box { margin-top:10px; padding-top:10px; }
+      #chat-panel { order:3; width:100%; height:320px; border-left:none; border-top:1px solid #334155; }
+    }
+  </style>
+</head>
+<body>
+  <div id="sidebar">
+    <h2>Kick-Peru</h2>
+    <p style="font-size:12px;color:#94a3b8;margin:0 0 6px 0;">Elige un canal:</p>
+    <div class="channels-row">
+      <button class="canal-btn active" onclick="selectChannel('canal1', this)"><span>Canal 1</span><span class="ch-count" id="cnt-canal1">0</span></button>
+      <button class="canal-btn" onclick="selectChannel('canal2', this)"><span>Canal 2</span><span class="ch-count" id="cnt-canal2">0</span></button>
+      <button class="canal-btn" onclick="selectChannel('canal3', this)"><span>Canal 3</span><span class="ch-count" id="cnt-canal3">0</span></button>
+    </div>
+
+    <div class="broadcast-box">
+      <p style="font-size:12px;color:#94a3b8;margin-top:0;">Transmitir en este canal:</p>
+      <button class="action-btn btn-cam" id="btn-cam" onclick="startBroadcast('camera')">Transmitir Camara</button>
+      <button class="action-btn btn-screen" id="btn-screen" onclick="startBroadcast('screen')">Transmitir Pantalla</button>
+      <button class="action-btn btn-stop" id="btn-stop" onclick="stopBroadcast()">Detener Transmision</button>
+      <div id="status-txt">Modo: Espectador</div>
+    </div>
+  </div>
+
+  <div id="main">
+    <div id="alert-box">ALERTA DE VIOLENCIA DETECTADA EN ESTE STREAM</div>
+    <div id="channel-header">
+      <h3 id="channel-title" style="margin:0;">Viendo: canal1</h3>
+      <span id="viewer-badge"><span class="live-dot"></span><span id="viewer-count">0 espectadores</span></span>
+    </div>
+    <video id="video" controls autoplay muted playsinline webkit-playsinline></video>
+    <div id="stream-bar">
+      <span id="stream-state">Esperando transmision...</span>
+      <button id="play-btn" onclick="forcePlay()">Tocar para ver video</button>
+    </div>
+  </div>
+
+  <div id="chat-panel">
+    <div style="padding:12px;border-bottom:1px solid #334155;font-weight:bold;">Chat en vivo</div>
+    <div id="messages"></div>
+    <form id="chat-form" onsubmit="sendMsg(event)">
+      <input id="chat-input" placeholder="Escribe un mensaje..." autocomplete="off" />
+      <button type="submit">Enviar</button>
+    </form>
+  </div>
+
+  <script>
+    const WS_PROTO = window.location.protocol === "https:" ? "wss:" : "ws:";
+    const RTC_CONFIG = {
+      iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
+    };
+    const user = "User_" + Math.floor(Math.random() * 1000);
+    let currentChannel = "canal1";
+    let ws = null;
+    let pcPub = null;
+    let pcSub = null;
+    let localStream = null;
+    let whipSessionUrl = null;
+    let retryTimer = null;
+
+    function setStatus(msg, isError = false) {
+      const status = document.getElementById("status-txt");
+      status.innerText = msg;
+      status.style.color = isError ? "#f87171" : "#94a3b8";
+    }
+
+    function reportClientError(context, err) {
+      const detail = `${context}: ${err && err.name ? err.name + " - " : ""}${err && err.message ? err.message : String(err)}`;
+      fetch("/client-log", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user, channel: currentChannel, detail })
+      }).catch(() => {});
+      return detail;
+    }
+
+    let whepSessionUrl = null;
+    let disconnectTimer = null;
+
+    function forcePlay() {
+      const video = document.getElementById("video");
+      video.muted = true;
+      video.playsInline = true;
+      video.play().then(() => {
+        document.getElementById("play-btn").style.display = "none";
+      }).catch(() => {});
+    }
+
+    function stopViewer() {
+      if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+      if (disconnectTimer) { clearTimeout(disconnectTimer); disconnectTimer = null; }
+      if (pcSub) { pcSub.close(); pcSub = null; }
+      if (whepSessionUrl) {
+        const url = whepSessionUrl;
+        whepSessionUrl = null;
+        fetch(url, { method: "DELETE" }).catch(() => {});
+      }
+      document.getElementById("play-btn").style.display = "none";
+    }
+
+    async function loadVideo(channel) {
+      stopViewer();
+      const video = document.getElementById("video");
+      const streamState = document.getElementById("stream-state");
+      video.srcObject = null;
+      streamState.innerText = "Buscando transmision en " + channel + "...";
+
+      try {
+        pcSub = new RTCPeerConnection(RTC_CONFIG);
+        pcSub.addTransceiver("video", { direction: "recvonly" });
+        pcSub.addTransceiver("audio", { direction: "recvonly" });
+
+        const remoteStream = new MediaStream();
+        pcSub.ontrack = (evt) => {
+          if (evt.track) remoteStream.addTrack(evt.track);
+          video.muted = true;
+          video.playsInline = true;
+          video.srcObject = (evt.streams && evt.streams[0]) ? evt.streams[0] : remoteStream;
+          streamState.innerText = "EN VIVO: " + channel;
+          video.play().then(() => {
+            document.getElementById("play-btn").style.display = "none";
+          }).catch(() => {
+            document.getElementById("play-btn").style.display = "inline-block";
+          });
+        };
+
+        pcSub.onconnectionstatechange = () => {
+          if (!pcSub) return;
+          const st = pcSub.connectionState;
+          if (st === "connected") {
+            if (disconnectTimer) { clearTimeout(disconnectTimer); disconnectTimer = null; }
+            streamState.innerText = "EN VIVO: " + channel;
+          } else if (st === "disconnected") {
+            if (!disconnectTimer) {
+              disconnectTimer = setTimeout(() => {
+                if (pcSub && pcSub.connectionState !== "connected" && !localStream && currentChannel === channel) {
+                  loadVideo(channel);
+                }
+              }, 5000);
+            }
+          } else if (st === "failed" || st === "closed") {
+            streamState.innerText = "Reconectando " + channel + "...";
+            stopViewer();
+            retryTimer = setTimeout(() => {
+              if (!localStream && currentChannel === channel) loadVideo(channel);
+            }, 3000);
+          }
+        };
+
+        const offer = await pcSub.createOffer();
+        await pcSub.setLocalDescription(offer);
+
+        await new Promise(resolve => {
+          if (pcSub.iceGatheringState === "complete") return resolve();
+          const check = () => {
+            if (pcSub && pcSub.iceGatheringState === "complete") {
+              pcSub.removeEventListener("icegatheringstatechange", check);
+              resolve();
+            }
+          };
+          pcSub.addEventListener("icegatheringstatechange", check);
+          setTimeout(resolve, 1500);
+        });
+
+        const whepUrl = `/webrtc/${channel}/whep`;
+        const resp = await fetch(whepUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/sdp" },
+          body: pcSub.localDescription.sdp
+        });
+
+        if (!resp.ok) {
+          streamState.innerText = "Sin transmision activa en " + channel + " (esperando...)";
+          stopViewer();
+          retryTimer = setTimeout(() => {
+            if (!localStream && currentChannel === channel) loadVideo(channel);
+          }, 3000);
+          return;
+        }
+
+        whepSessionUrl = resp.headers.get("Location");
+        const answerSdp = await resp.text();
+        await pcSub.setRemoteDescription({ type: "answer", sdp: answerSdp });
+        streamState.innerText = "Conectando video en " + channel + "...";
+      } catch (err) {
+        stopViewer();
+        retryTimer = setTimeout(() => {
+          if (!localStream && currentChannel === channel) loadVideo(channel);
+        }, 3000);
+      }
+    }
+
+    function updateViewerCounts(counts) {
+      if (!counts) return;
+      ["canal1", "canal2", "canal3"].forEach(ch => {
+        const el = document.getElementById("cnt-" + ch);
+        if (el) el.innerText = counts[ch] || 0;
+      });
+      const current = counts[currentChannel] || 0;
+      const label = current === 1 ? "1 espectador" : `${current} espectadores`;
+      document.getElementById("viewer-count").innerText = label;
+    }
+
+    function connectChat(channel) {
+      if (ws) ws.close();
+      document.getElementById("messages").innerHTML = "";
+      document.getElementById("alert-box").style.display = "none";
+      ws = new WebSocket(`${WS_PROTO}//${window.location.host}/ws/${channel}/${user}`);
+      ws.onmessage = (e) => {
+        const data = JSON.parse(e.data);
+        if (data.event_type === "viewers") {
+          updateViewerCounts(data.counts);
+        } else if (data.event_type === "alert") {
+          const box = document.getElementById("alert-box");
+          box.innerText = "ALERTA: " + data.reason;
+          box.style.display = "block";
+        } else {
+          const div = document.createElement("div");
+          div.className = "msg";
+          const b = document.createElement("b");
+          b.textContent = `${data.user}: `;
+          div.appendChild(b);
+          div.appendChild(document.createTextNode(data.text || ""));
+          const msgs = document.getElementById("messages");
+          msgs.appendChild(div);
+          msgs.scrollTop = msgs.scrollHeight;
+        }
+      };
+    }
+
+    function selectChannel(channel, btn) {
+      if (localStream) stopBroadcast();
+      currentChannel = channel;
+      document.getElementById("channel-title").innerText = "Viendo: " + channel;
+      document.querySelectorAll(".canal-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      loadVideo(channel);
+      connectChat(channel);
+    }
+
+    async function startBroadcast(mode) {
+      try {
+        if (!navigator.mediaDevices) {
+          const msg = "Tu navegador bloqueo camara/pantalla porque no estas en HTTPS. Usa el enlace https://...trycloudflare.com";
+          setStatus("Error: " + msg, true);
+          reportClientError("mediaDevices", new Error(msg));
+          alert(msg);
+          return;
+        }
+        if (pcPub || localStream) {
+          await stopBroadcast(true);
+        }
+        stopViewer();
+        setStatus("Solicitando permisos...");
+
+        if (mode === "camera") {
+          if (!navigator.mediaDevices.getUserMedia) {
+            throw new Error("Tu navegador no soporta getUserMedia (camara).");
+          }
+          try {
+            localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+          } catch (camErr) {
+            console.warn("Reintentando camara sin audio:", camErr);
+            localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          }
+        } else {
+          if (!navigator.mediaDevices.getDisplayMedia) {
+            throw new Error("Este navegador/dispositivo no soporta compartir pantalla.");
+          }
+          try {
+            localStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+          } catch (scrErr) {
+            if (scrErr && scrErr.name === "NotAllowedError") throw scrErr;
+            console.warn("Reintentando pantalla sin audio:", scrErr);
+            localStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+          }
+        }
+
+        const video = document.getElementById("video");
+        video.muted = true;
+        video.srcObject = localStream;
+        video.play().catch(() => {});
+
+        pcPub = new RTCPeerConnection(RTC_CONFIG);
+        pcPub.onconnectionstatechange = () => {
+          if (!pcPub) return;
+          if (pcPub.connectionState === "connected") {
+            setStatus("EN VIVO conectado en " + currentChannel);
+          } else if (pcPub.connectionState === "failed") {
+            setStatus("Error: fallo conexion WebRTC (ICE)", true);
+            reportClientError("pcPub.ice", new Error("connectionState failed"));
+          }
+        };
+        localStream.getTracks().forEach(track => pcPub.addTrack(track, localStream));
+
+        // Priorizar H.264 Constrained Baseline (42e01f) para maxima compatibilidad con celulares + HLS/YOLOv8
+        try {
+          if (RTCRtpSender.getCapabilities) {
+            const videoCaps = RTCRtpSender.getCapabilities("video");
+            if (videoCaps && videoCaps.codecs) {
+              const h264Baseline = videoCaps.codecs.filter(
+                c => c.mimeType.toLowerCase() === "video/h264" && (c.sdpFmtpLine || "").toLowerCase().includes("42e01f")
+              );
+              const h264Other = videoCaps.codecs.filter(
+                c => c.mimeType.toLowerCase() === "video/h264" && !(c.sdpFmtpLine || "").toLowerCase().includes("42e01f")
+              );
+              const otherCodecs = videoCaps.codecs.filter(c => c.mimeType.toLowerCase() !== "video/h264");
+              const ordered = [...h264Baseline, ...h264Other, ...otherCodecs];
+              if (h264Baseline.length > 0 || h264Other.length > 0) {
+                pcPub.getTransceivers().forEach(t => {
+                  if (t.sender && t.sender.track && t.sender.track.kind === "video" && t.setCodecPreferences) {
+                    t.setCodecPreferences(ordered);
+                  }
+                });
+              }
+            }
+          }
+        } catch (codecErr) {
+          console.warn("No se pudo fijar preferencia H.264:", codecErr);
+        }
+
+        const offer = await pcPub.createOffer();
+        await pcPub.setLocalDescription(offer);
+
+        await new Promise(resolve => {
+          if (pcPub.iceGatheringState === "complete") return resolve();
+          const check = () => {
+            if (pcPub && pcPub.iceGatheringState === "complete") {
+              pcPub.removeEventListener("icegatheringstatechange", check);
+              resolve();
+            }
+          };
+          pcPub.addEventListener("icegatheringstatechange", check);
+          setTimeout(resolve, 1500);
+        });
+
+        setStatus("Conectando con MediaMTX...");
+        const whipUrl = `/webrtc/${currentChannel}/whip`;
+        const resp = await fetch(whipUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/sdp" },
+          body: pcPub.localDescription.sdp
+        });
+
+        if (!resp.ok) {
+          const errBody = await resp.text().catch(() => "");
+          throw new Error(`MediaMTX rechazo (${resp.status}) ${errBody}`.trim());
+        }
+        whipSessionUrl = resp.headers.get("Location");
+        const answerSdp = await resp.text();
+        await pcPub.setRemoteDescription({ type: "answer", sdp: answerSdp });
+
+        document.getElementById("btn-cam").style.display = "none";
+        document.getElementById("btn-screen").style.display = "none";
+        document.getElementById("btn-stop").style.display = "block";
+        document.getElementById("channel-title").innerText = "EN VIVO (Transmitiendo): " + currentChannel;
+        setStatus("Transmitiendo en " + currentChannel + "...");
+
+        const vTrack = localStream.getVideoTracks()[0];
+        if (vTrack) vTrack.onended = () => stopBroadcast();
+      } catch (err) {
+        console.error(err);
+        const detail = reportClientError("startBroadcast(" + mode + ")", err);
+        setStatus("Error: " + (err && err.message ? err.message : detail), true);
+        await stopBroadcast(true);
+      }
+    }
+
+    async function stopBroadcast(keepStatus = false) {
+      const prevSession = whipSessionUrl;
+      whipSessionUrl = null;
+      if (pcPub) { pcPub.close(); pcPub = null; }
+      if (localStream) {
+        localStream.getTracks().forEach(t => t.stop());
+        localStream = null;
+      }
+      if (prevSession) {
+        await fetch(prevSession, { method: "DELETE" }).catch(() => {});
+      }
+      document.getElementById("btn-cam").style.display = "block";
+      document.getElementById("btn-screen").style.display = "block";
+      document.getElementById("btn-stop").style.display = "none";
+      document.getElementById("channel-title").innerText = "Viendo: " + currentChannel;
+      if (!keepStatus) setStatus("Modo: Espectador");
+      loadVideo(currentChannel);
+    }
+
+    function sendMsg(e) {
+      e.preventDefault();
+      const input = document.getElementById("chat-input");
+      if (input.value.trim() && ws) {
+        ws.send(input.value.trim());
+        input.value = "";
+      }
+    }
+
+    loadVideo(currentChannel);
+    connectChat(currentChannel);
+  </script>
+</body>
+</html>
