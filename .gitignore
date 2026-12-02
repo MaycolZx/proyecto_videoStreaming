@@ -19,4 +19,9 @@ mediamtx
 mediamtx.yml
 cloudflared
 kafka_*/
+jars/
+*.jar
+metrics.json
+metrics_tmp.json
+*.lock
 Arquitectura_Kick_Peru_AWS.pdf

@@ -1,0 +1,387 @@
+============================================================
+   EVIDENCIA TECNICA - KICK-PERU V2 (AWS EMR)
+   Fecha UTC: 2026-12-02 05:15:24 UTC
+   Host: ip-172-31-4-31.ec2.internal | IP Publica: 3.236.199.50
+============================================================
+
+============================================================
+1. NODOS WORKER DEL CLUSTER (YARN y HDFS)
+============================================================
+Total Nodes:2
+         Node-Id	     Node-State	Node-Http-Address	Number-of-Running-Containers
+ip-172-31-5-99.ec2.internal:8041	        RUNNING	ip-172-31-5-99.ec2.internal:8042	                           0
+ip-172-31-6-123.ec2.internal:8041	        RUNNING	ip-172-31-6-123.ec2.internal:8042	                           1
+
+Configured Capacity: 124283478016 (115.75 GB)
+Present Capacity: 103605630739 (96.49 GB)
+DFS Remaining: 102898499584 (95.83 GB)
+DFS Used: 707131155 (674.37 MB)
+DFS Used%: 0.68%
+Replicated Blocks:
+	Under replicated blocks: 0
+	Blocks with corrupt replicas: 0
+	Missing blocks: 0
+	Missing blocks (with replication factor 1): 0
+	Low redundancy blocks with highest priority to recover: 0
+	Pending deletion blocks: 0
+Erasure Coded Block Groups: 
+	Low redundancy block groups: 0
+	Block groups with corrupt internal blocks: 0
+	Missing block groups: 0
+	Low redundancy blocks with highest priority to recover: 0
+	Pending deletion blocks: 0
+
+-------------------------------------------------
+Live datanodes (2):
+
+Name: 172.31.5.99:9866 (ip-172-31-5-99.ec2.internal)
+Hostname: ip-172-31-5-99.ec2.internal
+Decommission Status : Normal
+Configured Capacity: 62141739008 (57.87 GB)
+DFS Used: 522728177 (498.51 MB)
+Non DFS Used: 10335304975 (9.63 GB)
+DFS Remaining: 51283705856 (47.76 GB)
+DFS Used%: 0.84%
+DFS Remaining%: 82.53%
+Configured Cache Capacity: 0 (0 B)
+Cache Used: 0 (0 B)
+Cache Remaining: 0 (0 B)
+Cache Used%: 100.00%
+
+============================================================
+2. APACHE SPARK EN YARN (JOBS RUNNING / FINISHED)
+============================================================
+Total number of applications (application-types: [], states: [RUNNING, FINISHED] and tags: []):39
+                Application-Id	    Application-Name	    Application-Type	      User	     Queue	             State	       Final-State	       Progress	                       Tracking-URL	Tags
+application_1796179055211_0027	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0027/1	[]
+application_1796179055211_0026	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0026/1	[]
+application_1796179055211_0029	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0029/1	[]
+application_1796179055211_0028	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0028/1	[]
+application_1796179055211_0031	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0031/1	[]
+application_1796179055211_0030	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0030/1	[]
+application_1796179055211_0033	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0033/1	[]
+application_1796179055211_0032	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0032/1	[]
+application_1796179055211_0019	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0019/1	[]
+application_1796179055211_0018	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0018/1	[]
+application_1796179055211_0021	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0021/1	[]
+application_1796179055211_0020	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0020/1	[]
+application_1796179055211_0023	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0023/1	[]
+application_1796179055211_0022	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0022/1	[]
+application_1796179055211_0025	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0025/1	[]
+application_1796179055211_0024	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0024/1	[]
+application_1796179055211_0011	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0011/1	[]
+application_1796179055211_0010	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0010/1	[]
+application_1796179055211_0013	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0013/1	[]
+application_1796179055211_0012	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0012/1	[]
+application_1796179055211_0015	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0015/1	[]
+application_1796179055211_0014	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0014/1	[]
+application_1796179055211_0017	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0017/1	[]
+application_1796179055211_0016	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0016/1	[]
+application_1796179055211_0003	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0003/1	[]
+application_1796179055211_0002	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0002/1	[]
+application_1796179055211_0005	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0005/1	[]
+application_1796179055211_0004	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0004/1	[]
+application_1796179055211_0007	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0007/1	[]
+application_1796179055211_0006	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0006/1	[]
+application_1796179055211_0009	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0009/1	[]
+application_1796179055211_0008	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0008/1	[]
+application_1796179055211_0001	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0001/1	[]
+application_1796179055211_0035	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0035/1	[]
+application_1796179055211_0034	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0034/1	[]
+application_1796179055211_0037	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0037/1	[]
+application_1796179055211_0036	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0036/1	[]
+application_1796179055211_0039	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	           RUNNING	         UNDEFINED	            10%	http://ip-172-31-4-31.ec2.internal:4040	[]
+application_1796179055211_0038	KickPeru-Batch-Analytics-V2	               SPARK	    hadoop	root.default	          FINISHED	         SUCCEEDED	           100%	ip-172-31-4-31.ec2.internal:18080/history/application_1796179055211_0038/1	[]
+
+============================================================
+3. APACHE FLINK (PYFLINK STREAMING + TOPICO trending-top)
+============================================================
+--- Proceso PyFlink activo ---
+149251 python3 -u /home/hadoop/kick-peru/flink_trending.py
+
+--- Log de PyFlink (/home/hadoop/kick-peru/flink_trending.log) ---
+[PyFlink] Iniciando KickPeru-Flink-Trending | Kafka=localhost:9092 | HDFS=hdfs://ip-172-31-4-31.ec2.internal:8020
+Setting HBASE_CONF_DIR=/etc/hbase/conf because no HBASE_CONF_DIR was set.
+[PyFlink] Pipeline activo: viewer-events -> (HDFS raw + Kafka trending-top + HDFS curated)
+
+--- Flink CLI / Web UI (si hay sesion standalone) ---
+Waiting for response...
+(PyFlink corre en modo embebido local sin Web UI 8081)
+
+--- Muestra de ventanas 1m emitidas por Flink en HDFS (/kick-peru/curated/trending_1m) ---
+{"window_start":"2026-12-02 04:55:00","window_end":"2026-12-02 04:56:00","channel":"canal4","joins_1m":2,"unique_viewers_1m":1,"updated_ts":1796187360}
+{"window_start":"2026-12-02 04:55:00","window_end":"2026-12-02 04:56:00","channel":"canal1","joins_1m":3,"unique_viewers_1m":3,"updated_ts":1796187360}
+{"window_start":"2026-12-02 04:55:00","window_end":"2026-12-02 04:56:00","channel":"canal5","joins_1m":1,"unique_viewers_1m":1,"updated_ts":1796187360}
+{"window_start":"2026-12-02 04:55:15","window_end":"2026-12-02 04:56:15","channel":"canal1","joins_1m":3,"unique_viewers_1m":3,"updated_ts":1796187375}
+{"window_start":"2026-12-02 04:55:15","window_end":"2026-12-02 04:56:15","channel":"canal5","joins_1m":1,"unique_viewers_1m":1,"updated_ts":1796187375}
+{"window_start":"2026-12-02 04:55:15","window_end":"2026-12-02 04:56:15","channel":"canal4","joins_1m":2,"unique_viewers_1m":1,"updated_ts":1796187375}
+{"window_start":"2026-12-02 04:56:00","window_end":"2026-12-02 04:57:00","channel":"canal1","joins_1m":1,"unique_viewers_1m":1,"updated_ts":1796187420}
+{"window_start":"2026-12-02 04:56:15","window_end":"2026-12-02 04:57:15","channel":"canal1","joins_1m":1,"unique_viewers_1m":1,"updated_ts":1796187435}
+{"window_start":"2026-12-02 04:56:30","window_end":"2026-12-02 04:57:30","channel":"canal1","joins_1m":1,"unique_viewers_1m":1,"updated_ts":1796187450}
+{"window_start":"2026-12-02 04:56:45","window_end":"2026-12-02 04:57:45","channel":"canal1","joins_1m":1,"unique_viewers_1m":1,"updated_ts":1796187465}
+
+============================================================
+4. APACHE KAFKA (TOPICOS, PARTICIONES Y CONSUMER GROUPS)
+============================================================
+Topic: alerts	TopicId: byytrxhGR-6aMLIYqwBsfQ	PartitionCount: 2	ReplicationFactor: 1	Configs: segment.bytes=1073741824
+	Topic: alerts	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: alerts	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: viewer-events	TopicId: mv6XTnRNSwyWEMl-zH7aRw	PartitionCount: 2	ReplicationFactor: 1	Configs: segment.bytes=1073741824
+	Topic: viewer-events	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: viewer-events	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: video-frames	TopicId: rD4pwAd8RRSNsmNk9_KzCg	PartitionCount: 2	ReplicationFactor: 1	Configs: segment.bytes=1073741824
+	Topic: video-frames	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: video-frames	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: chat-raw	TopicId: WVw4ryx2T36qqAsm6ruZ7A	PartitionCount: 2	ReplicationFactor: 1	Configs: segment.bytes=1073741824
+	Topic: chat-raw	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: chat-raw	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: chat-clean	TopicId: OrOBv7XWQWyX5zvOJ7vIaA	PartitionCount: 2	ReplicationFactor: 1	Configs: segment.bytes=1073741824
+	Topic: chat-clean	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: chat-clean	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: stream-events	TopicId: xd1gugp3R6G2zKCdfjJfTQ	PartitionCount: 2	ReplicationFactor: 1	Configs: segment.bytes=1073741824
+	Topic: stream-events	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: stream-events	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: __consumer_offsets	TopicId: Gz4r-zSeQ-OVD3xg4IVFNA	PartitionCount: 50	ReplicationFactor: 1	Configs: compression.type=producer,cleanup.policy=compact,segment.bytes=104857600
+	Topic: __consumer_offsets	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 2	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 3	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 4	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 5	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 6	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 7	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 8	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 9	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 10	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 11	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 12	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 13	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 14	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 15	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 16	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 17	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 18	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 19	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 20	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 21	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 22	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 23	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 24	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 25	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 26	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 27	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 28	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 29	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 30	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 31	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 32	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 33	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 34	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 35	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 36	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 37	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 38	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 39	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 40	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 41	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 42	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 43	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 44	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 45	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 46	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 47	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 48	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: __consumer_offsets	Partition: 49	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: trending-top	TopicId: RPChKMmdRf28dbEL-OrAow	PartitionCount: 2	ReplicationFactor: 1	Configs: segment.bytes=1073741824
+	Topic: trending-top	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: trending-top	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+
+
+GROUP                 TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+chat-moderation-group chat-raw        1          0               5037            5037            -               -               -
+chat-moderation-group chat-raw        0          0               5163            5163            -               -               -
+GROUP                    TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                             HOST            CLIENT-ID
+chat-moderation-v2-group chat-raw        1          5037            5037            0               kafka-python-2.2.3-b3950482-ad98-4763-8cd1-39e7ac922a1c /127.0.0.1      kafka-python-2.2.3
+chat-moderation-v2-group stream-events   1          32              32              0               kafka-python-2.2.3-b3950482-ad98-4763-8cd1-39e7ac922a1c /127.0.0.1      kafka-python-2.2.3
+chat-moderation-v2-group stream-events   0          34              34              0               kafka-python-2.2.3-b3950482-ad98-4763-8cd1-39e7ac922a1c /127.0.0.1      kafka-python-2.2.3
+chat-moderation-v2-group chat-raw        0          5163            5163            0               kafka-python-2.2.3-b3950482-ad98-4763-8cd1-39e7ac922a1c /127.0.0.1      kafka-python-2.2.3
+GROUP                   TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+flink-trending-v2-group viewer-events   1          422             422             0               -               -               -
+flink-trending-v2-group viewer-events   0          380             380             0               -               -               -
+GROUP               TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                             HOST            CLIENT-ID
+kick-peru-webapp-v2 alerts          1          2               2               0               kafka-python-2.2.3-e4655fb8-d7cf-4116-a261-a01d09fa97a6 /127.0.0.1      kafka-python-2.2.3
+kick-peru-webapp-v2 chat-clean      1          5084            5084            0               kafka-python-2.2.3-e4655fb8-d7cf-4116-a261-a01d09fa97a6 /127.0.0.1      kafka-python-2.2.3
+kick-peru-webapp-v2 trending-top    0          63              63              0               kafka-python-2.2.3-e4655fb8-d7cf-4116-a261-a01d09fa97a6 /127.0.0.1      kafka-python-2.2.3
+kick-peru-webapp-v2 chat-clean      0          5116            5116            0               kafka-python-2.2.3-e4655fb8-d7cf-4116-a261-a01d09fa97a6 /127.0.0.1      kafka-python-2.2.3
+kick-peru-webapp-v2 trending-top    1          71              71              0               kafka-python-2.2.3-e4655fb8-d7cf-4116-a261-a01d09fa97a6 /127.0.0.1      kafka-python-2.2.3
+kick-peru-webapp-v2 alerts          0          1               1               0               kafka-python-2.2.3-e4655fb8-d7cf-4116-a261-a01d09fa97a6 /127.0.0.1      kafka-python-2.2.3
+GROUP                TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+video-violence-group video-frames    1          0               163             163             -               -               -
+video-violence-group video-frames    0          0               164             164             -               -               -
+GROUP                   TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                             HOST            CLIENT-ID
+video-violence-v2-group video-frames    1          163             163             0               kafka-python-2.2.3-698ec0c6-3f99-412f-a512-177db3d5599e /127.0.0.1      kafka-python-2.2.3
+video-violence-v2-group video-frames    0          164             164             0               kafka-python-2.2.3-698ec0c6-3f99-412f-a512-177db3d5599e /127.0.0.1      kafka-python-2.2.3
+============================================================
+5. PROCESOS ACTIVOS (WORKERS IA, CHAT, MEDIAMTX, FLINK, BATCH)
+============================================================
+hadoop     81740       1  0 03:36 ?        00:00:59 ./mediamtx
+hadoop     81746       1  2 03:36 ?        00:02:01 /etc/alternatives/jre/bin/java -Xmx1G -Xms1G -server -XX:+UseG1GC -XX:MaxGCPauseMillis=20 -XX:InitiatingHeapOccupancyPercent=35 -XX:+ExplicitGCInvokesConcurrent -XX:MaxInlineLevel=15 -Djava.awt.headless=true -Xloggc:/home/hadoop/kick-peru/kafka_2.13-3.8.0/bin/../logs/kafkaServer-gc.log -verbose:gc -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCTimeStamps -XX:+UseGCLogFileRotation -XX:NumberOfGCLogFiles=10 -XX:GCLogFileSize=100M -Dcom.sun.management.jmxremote=true -Dcom.sun.management.jmxremote.authenticate=false -Dcom.sun.management.jmxremote.ssl=false -Dkafka.logs.dir=/home/hadoop/kick-peru/kafka_2.13-3.8.0/bin/../logs -Dlog4j.configuration=file:bin/../config/log4j.properties -cp ... kafka.Kafka config/kraft/server.properties
+hadoop     85189       1  1 03:36 ?        00:01:18 python3 -u worker_chat.py
+hadoop     85263       1  0 03:36 ?        00:00:00 bash /home/hadoop/kick-peru/batch_loop.sh
+hadoop     85959       1  0 03:37 ?        00:00:32 ./cloudflared tunnel --url http://localhost:8000
+hadoop    149248       1  2 04:47 ?        00:00:34 python3 -m uvicorn app:app --host 0.0.0.0 --port 8000
+hadoop    149249       1  0 04:47 ?        00:00:14 python3 -u frame_producer.py
+hadoop    149250       1 25 04:47 ?        00:07:12 python3 -u worker_video.py
+hadoop    149251       1  0 04:47 ?        00:00:03 python3 -u /home/hadoop/kick-peru/flink_trending.py
+
+--- URL Publica HTTPS (Cloudflare Tunnel) ---
+https://reproductive-nicholas-eye-indicates.trycloudflare.com
+
+--- Ultimas 15 lineas de video_worker.log (YOLOv8n + CLIP CPU) ---
+[Worker Video] canal=canal4 streamer=streamer_4_andres | yolo=['tv(0.65)', 'keyboard(0.56)'] | clash=False | clip=(blood_gore:0.0018/sum=0.0049)
+[Worker Video] canal=canal1 streamer=streamer_1_sebastian | yolo=['tv(0.66)', 'keyboard(0.56)'] | clash=False | clip=(blood_gore:0.0029/sum=0.0079)
+[Worker Video] canal=canal5 streamer=streamer_5_miguel | yolo=['tv(0.65)', 'keyboard(0.56)'] | clash=False | clip=(blood_gore:0.0018/sum=0.0053)
+[Worker Video] canal=canal4 streamer=streamer_4_andres | yolo=['tv(0.66)', 'keyboard(0.56)'] | clash=False | clip=(blood_gore:0.0021/sum=0.0057)
+[Worker Video] canal=canal6 streamer=streamer_6_fernanda | yolo=['tv(0.65)', 'keyboard(0.56)'] | clash=False | clip=(blood_gore:0.0017/sum=0.0059)
+[Worker Video] canal=canal1 streamer=streamer_1_sebastian | yolo=['tv(0.66)', 'keyboard(0.56)'] | clash=False | clip=(blood_gore:0.0028/sum=0.0076)
+[Worker Video] canal=canal5 streamer=streamer_5_miguel | yolo=['tv(0.66)', 'keyboard(0.56)'] | clash=False | clip=(blood_gore:0.0014/sum=0.0042)
+[Worker Video] canal=canal9 streamer=streamer_9_yerson | yolo=['tv(0.66)', 'keyboard(0.56)'] | clash=False | clip=(blood_gore:0.0026/sum=0.0069)
+[Worker Video] canal=canal10 streamer=streamer_10_andres | yolo=['tv(0.65)', 'keyboard(0.56)'] | clash=False | clip=(blood_gore:0.001/sum=0.0037)
+[Worker Video] canal=canal6 streamer=streamer_6_fernanda | yolo=['tv(0.65)', 'keyboard(0.56)'] | clash=False | clip=(blood_gore:0.002/sum=0.0066)
+[Worker Video] canal=canal1 streamer=streamer_1_sebastian | yolo=['tv(0.65)', 'keyboard(0.56)'] | clash=False | clip=(blood_gore:0.0028/sum=0.0074)
+[Worker Video] canal=canal9 streamer=streamer_9_yerson | yolo=['tv(0.65)', 'keyboard(0.56)'] | clash=False | clip=(blood_gore:0.0021/sum=0.0057)
+[Worker Video] canal=canal6 streamer=streamer_6_fernanda | yolo=['tv(0.66)', 'keyboard(0.56)'] | clash=False | clip=(blood_gore:0.0029/sum=0.009)
+[Worker Video] canal=canal3 streamer=streamer_3_brayan | yolo=['tv(0.65)', 'keyboard(0.56)'] | clash=False | clip=(blood_gore:0.0014/sum=0.0041)
+[Worker Video] canal=canal4 streamer=streamer_4_andres | yolo=['tv(0.64)', 'keyboard(0.56)'] | clash=False | clip=(blood_gore:0.0018/sum=0.0049)
+
+--- Ultimas 15 lineas de chat_worker.log (Moderacion + Sesiones) ---
+[BLOQUEADO][high] @fernanda_6_2 en canal6: 'visiten mi web http://spam-malicioso.xyz gratis' -> Enlace sospechoso o posible phishing
+[OK] @miguel_5_8 en canal5: 'A que hora termina el directo?'
+[STREAM EVENT] stream_end canal=canal1 streamer=streamer_1_sebastian
+[STREAM EVENT] stream_end canal=canal3 streamer=streamer_3_brayan
+[STREAM EVENT] stream_end canal=canal5 streamer=streamer_5_miguel
+[STREAM EVENT] stream_end canal=canal4 streamer=streamer_4_andres
+[STREAM EVENT] stream_end canal=canal8 streamer=streamer_8_jorge
+[STREAM EVENT] stream_end canal=canal6 streamer=streamer_6_fernanda
+[STREAM EVENT] stream_end canal=canal10 streamer=streamer_10_andres
+[STREAM EVENT] stream_end canal=canal9 streamer=streamer_9_yerson
+[HDFS] Guardados 162 registros en /kick-peru/raw/chat_clean
+[HDFS] Guardados 26 registros en /kick-peru/raw/chat_malicioso
+[HDFS] Guardados 1 registros en /kick-peru/raw/chat_clean
+[HDFS] Guardados 1 registros en /kick-peru/raw/chat_malicioso
+[HDFS] Guardados 8 registros en /kick-peru/raw/stream_sessions
+
+--- Ultimas 10 lineas de frame_producer.log (Captura RTSP/HLS) ---
+[Frame Producer] Frame -> canal=canal5 streamer=streamer_5_miguel (24628 bytes)
+[Frame Producer] Frame -> canal=canal3 streamer=streamer_3_brayan (24568 bytes)
+[Frame Producer] Frame -> canal=canal8 streamer=streamer_8_jorge (24624 bytes)
+[Frame Producer] Frame -> canal=canal9 streamer=streamer_9_yerson (24580 bytes)
+[Frame Producer] Frame -> canal=canal10 streamer=streamer_10_andres (24688 bytes)
+[Frame Producer] Frame -> canal=canal4 streamer=streamer_4_andres (24568 bytes)
+[Frame Producer] Frame -> canal=canal6 streamer=streamer_6_fernanda (24624 bytes)
+[Frame Producer] Frame -> canal=canal1 streamer=streamer_1_sebastian (24520 bytes)
+[Frame Producer] Frame -> canal=canal5 streamer=streamer_5_miguel (24620 bytes)
+[Frame Producer] Frame -> canal=canal3 streamer=streamer_3_brayan (24620 bytes)
+
+--- Ultimas 10 lineas de batch_loop.log (Spark Batch sobre YARN) ---
+26/12/02 05:15:26 INFO ServerInfo: Adding filter to /: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/12/02 05:15:26 INFO ServerInfo: Adding filter to /api: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/12/02 05:15:26 INFO ServerInfo: Adding filter to /jobs/job/kill: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/12/02 05:15:26 INFO ServerInfo: Adding filter to /stages/stage/kill: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/12/02 05:15:26 INFO ServerInfo: Adding filter to /metrics/json: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/12/02 05:15:26 INFO YarnClientSchedulerBackend: SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: 0.0
+[Batch V2] metrics.json actualizado atomicamente -> /home/hadoop/kick-peru/metrics.json
+[Batch V2] Resumen: {"total_sessions": 33, "total_viewer_joins": 397, "total_chat_clean": 8857, "total_chat_malicious": 1343, "total_video_alerts": 3}
+[Batch Loop] 2026-12-02 05:15:54 UTC -> Spark Batch completado OK.
+[Batch Loop] Descansando 120s antes de la siguiente ejecucion...
+
+============================================================
+6. ALMACENAMIENTO DISTRIBUIDO EN HDFS (/kick-peru/)
+============================================================
+--- Uso de espacio por capa ---
+2.0 M    2.0 M    /kick-peru/raw/chat_clean
+425.5 K  425.5 K  /kick-peru/raw/chat_malicioso
+20.7 K   20.7 K   /kick-peru/raw/stream_sessions
+1.2 K    1.2 K    /kick-peru/raw/video_alerts
+148.4 K  148.4 K  /kick-peru/raw/viewer_events
+20.0 K   20.0 K   /kick-peru/curated/trending_1m
+4.8 K    4.8 K    /kick-peru/reports/batch_metrics
+
+--- Arbol de archivos en HDFS (primeras 40 lineas) ---
+drwxr-xr-x   - hadoop hdfsadmingroup          0 2026-12-02 02:54 /kick-peru/chat_clean
+drwxr-xr-x   - hadoop hdfsadmingroup          0 2026-12-02 02:54 /kick-peru/chat_malicioso
+drwxr-xr-x   - hadoop hdfsadmingroup          0 2026-12-02 02:54 /kick-peru/checkpoints
+drwxr-xr-x   - hadoop hdfsadmingroup          0 2026-12-02 02:54 /kick-peru/checkpoints/viewer_events
+drwxr-xr-x   - hadoop hdfsadmingroup          0 2026-12-02 03:15 /kick-peru/checkpoints/viewer_events/commits
+-rw-r--r--   1 hadoop hdfsadmingroup         29 2026-12-02 02:54 /kick-peru/checkpoints/viewer_events/commits/0
+-rw-r--r--   1 hadoop hdfsadmingroup         29 2026-12-02 03:01 /kick-peru/checkpoints/viewer_events/commits/1
+-rw-r--r--   1 hadoop hdfsadmingroup         29 2026-12-02 03:02 /kick-peru/checkpoints/viewer_events/commits/2
+-rw-r--r--   1 hadoop hdfsadmingroup         29 2026-12-02 03:15 /kick-peru/checkpoints/viewer_events/commits/3
+-rw-r--r--   1 hadoop hdfsadmingroup         45 2026-12-02 02:54 /kick-peru/checkpoints/viewer_events/metadata
+drwxr-xr-x   - hadoop hdfsadmingroup          0 2026-12-02 03:15 /kick-peru/checkpoints/viewer_events/offsets
+-rw-r--r--   1 hadoop hdfsadmingroup        739 2026-12-02 02:54 /kick-peru/checkpoints/viewer_events/offsets/0
+-rw-r--r--   1 hadoop hdfsadmingroup        739 2026-12-02 03:01 /kick-peru/checkpoints/viewer_events/offsets/1
+-rw-r--r--   1 hadoop hdfsadmingroup        739 2026-12-02 03:02 /kick-peru/checkpoints/viewer_events/offsets/2
+-rw-r--r--   1 hadoop hdfsadmingroup        739 2026-12-02 03:15 /kick-peru/checkpoints/viewer_events/offsets/3
+drwxr-xr-x   - hadoop hdfsadmingroup          0 2026-12-02 02:54 /kick-peru/checkpoints/viewer_events/sources
+drwxr-xr-x   - hadoop hdfsadmingroup          0 2026-12-02 02:54 /kick-peru/checkpoints/viewer_events/sources/0
+-rw-r--r--   1 hadoop hdfsadmingroup         35 2026-12-02 02:54 /kick-peru/checkpoints/viewer_events/sources/0/0
+drwxr-xr-x   - hadoop hdfsadmingroup          0 2026-12-02 03:36 /kick-peru/curated
+drwxr-xr-x   - hadoop hdfsadmingroup          0 2026-12-02 04:58 /kick-peru/curated/trending_1m
+-rw-r--r--   1 hadoop hdfsadmingroup        152 2026-12-02 03:52 /kick-peru/curated/trending_1m/part-3bf0e3ea-ada3-469f-b987-838ae8587214-0-0
+-rw-r--r--   1 hadoop hdfsadmingroup      1.5 K 2026-12-02 04:09 /kick-peru/curated/trending_1m/part-3bf0e3ea-ada3-469f-b987-838ae8587214-0-1
+-rw-r--r--   1 hadoop hdfsadmingroup        305 2026-12-02 04:20 /kick-peru/curated/trending_1m/part-3bf0e3ea-ada3-469f-b987-838ae8587214-0-10
+-rw-r--r--   1 hadoop hdfsadmingroup        305 2026-12-02 04:21 /kick-peru/curated/trending_1m/part-3bf0e3ea-ada3-469f-b987-838ae8587214-0-11
+-rw-r--r--   1 hadoop hdfsadmingroup      1.5 K 2026-12-02 04:34 /kick-peru/curated/trending_1m/part-3bf0e3ea-ada3-469f-b987-838ae8587214-0-12
+-rw-r--r--   1 hadoop hdfsadmingroup        456 2026-12-02 04:35 /kick-peru/curated/trending_1m/part-3bf0e3ea-ada3-469f-b987-838ae8587214-0-13
+-rw-r--r--   1 hadoop hdfsadmingroup        608 2026-12-02 04:36 /kick-peru/curated/trending_1m/part-3bf0e3ea-ada3-469f-b987-838ae8587214-0-14
+-rw-r--r--   1 hadoop hdfsadmingroup        152 2026-12-02 04:37 /kick-peru/curated/trending_1m/part-3bf0e3ea-ada3-469f-b987-838ae8587214-0-15
+-rw-r--r--   1 hadoop hdfsadmingroup        304 2026-12-02 04:38 /kick-peru/curated/trending_1m/part-3bf0e3ea-ada3-469f-b987-838ae8587214-0-16
+-rw-r--r--   1 hadoop hdfsadmingroup        456 2026-12-02 04:39 /kick-peru/curated/trending_1m/part-3bf0e3ea-ada3-469f-b987-838ae8587214-0-17
+-rw-r--r--   1 hadoop hdfsadmingroup        761 2026-12-02 04:10 /kick-peru/curated/trending_1m/part-3bf0e3ea-ada3-469f-b987-838ae8587214-0-2
+-rw-r--r--   1 hadoop hdfsadmingroup        609 2026-12-02 04:11 /kick-peru/curated/trending_1m/part-3bf0e3ea-ada3-469f-b987-838ae8587214-0-3
+-rw-r--r--   1 hadoop hdfsadmingroup        456 2026-12-02 04:12 /kick-peru/curated/trending_1m/part-3bf0e3ea-ada3-469f-b987-838ae8587214-0-4
+-rw-r--r--   1 hadoop hdfsadmingroup        305 2026-12-02 04:13 /kick-peru/curated/trending_1m/part-3bf0e3ea-ada3-469f-b987-838ae8587214-0-5
+-rw-r--r--   1 hadoop hdfsadmingroup        457 2026-12-02 04:14 /kick-peru/curated/trending_1m/part-3bf0e3ea-ada3-469f-b987-838ae8587214-0-6
+-rw-r--r--   1 hadoop hdfsadmingroup        456 2026-12-02 04:16 /kick-peru/curated/trending_1m/part-3bf0e3ea-ada3-469f-b987-838ae8587214-0-7
+-rw-r--r--   1 hadoop hdfsadmingroup        152 2026-12-02 04:17 /kick-peru/curated/trending_1m/part-3bf0e3ea-ada3-469f-b987-838ae8587214-0-8
+-rw-r--r--   1 hadoop hdfsadmingroup        608 2026-12-02 04:18 /kick-peru/curated/trending_1m/part-3bf0e3ea-ada3-469f-b987-838ae8587214-0-9
+-rw-r--r--   1 hadoop hdfsadmingroup      6.9 K 2026-12-02 04:54 /kick-peru/curated/trending_1m/part-939d2b64-0b80-434d-9e11-08fb3f98809a-0-0
+-rw-r--r--   1 hadoop hdfsadmingroup      1.3 K 2026-12-02 04:55 /kick-peru/curated/trending_1m/part-939d2b64-0b80-434d-9e11-08fb3f98809a-0-1
+
+--- Muestra de stream_sessions en HDFS (/kick-peru/raw/stream_sessions) ---
+{"event_type": "stream_end", "session_id": "0e724056-9d25-4c43-a96b-c0d1afc86ed0", "channel": "canal4", "streamer": "streamer_4_andres", "reason": "streamer_disconnected", "started_at": 1796187168.042636, "ended_at": 1796187439.215434, "duration_sec": 271.17, "ts": 1796187439.215434, "iso_time": "2026-12-02T04:57:19.215453+00:00"}
+{"event_type": "stream_end", "session_id": "c7913f7a-34c7-4a26-b826-ad3e9251b198", "channel": "canal8", "streamer": "streamer_8_jorge", "reason": "streamer_disconnected", "started_at": 1796187171.384545, "ended_at": 1796187439.238246, "duration_sec": 267.85, "ts": 1796187439.238246, "iso_time": "2026-12-02T04:57:19.238261+00:00"}
+{"event_type": "stream_end", "session_id": "5533a3cb-9535-46bf-8fc0-41dbff8110d1", "channel": "canal6", "streamer": "streamer_6_fernanda", "reason": "streamer_disconnected", "started_at": 1796187169.6957502, "ended_at": 1796187439.2609677, "duration_sec": 269.57, "ts": 1796187439.2609677, "iso_time": "2026-12-02T04:57:19.260983+00:00"}
+{"event_type": "stream_end", "session_id": "057925b4-843d-4c71-89d8-3db52aba55df", "channel": "canal10", "streamer": "streamer_10_andres", "reason": "streamer_disconnected", "started_at": 1796187172.8704422, "ended_at": 1796187439.26266, "duration_sec": 266.39, "ts": 1796187439.26266, "iso_time": "2026-12-02T04:57:19.262671+00:00"}
+{"event_type": "stream_end", "session_id": "e129a01d-c61f-4306-8345-81853c6c06bd", "channel": "canal9", "streamer": "streamer_9_yerson", "reason": "streamer_disconnected", "started_at": 1796187172.076754, "ended_at": 1796187439.2705235, "duration_sec": 267.19, "ts": 1796187439.2705235, "iso_time": "2026-12-02T04:57:19.270536+00:00"}
+
+--- Muestra de viewer_events escritos por Flink (/kick-peru/raw/viewer_events) ---
+{"event_type":"viewer_join","session_id":"f4463430-7916-4619-84fb-53c2c9c9d742","channel":"canal10","user":"berly","ts":1.79618475276998E9,"iso_time":"2026-12-02T04:12:32.769985+00:00"}
+{"event_type":"viewer_leave","session_id":"f4463430-7916-4619-84fb-53c2c9c9d742","channel":"canal10","user":"AEA","ts":1.7961847542533588E9,"iso_time":"2026-12-02T04:12:34.253363+00:00"}
+{"event_type":"viewer_leave","session_id":"f4463430-7916-4619-84fb-53c2c9c9d742","channel":"canal10","user":"berly","ts":1.7961847574898324E9,"iso_time":"2026-12-02T04:12:37.489839+00:00"}
+{"event_type":"viewer_join","session_id":"f4463430-7916-4619-84fb-53c2c9c9d742","channel":"canal10","user":"AEA","ts":1.7961847648704813E9,"iso_time":"2026-12-02T04:12:44.870485+00:00"}
+{"event_type":"viewer_leave","session_id":"f4463430-7916-4619-84fb-53c2c9c9d742","channel":"canal10","user":"AEA","ts":1.7961847673109617E9,"iso_time":"2026-12-02T04:12:47.310968+00:00"}
+
+--- Muestra de video_alerts en HDFS (/kick-peru/raw/video_alerts) ---
+{"event_type": "video_alert", "session_id": "896630df-044a-4f90-afb8-a6d7908581f6", "channel": "canal1", "streamer": "berly", "detector": "clip-vit-b32", "category": "blade_attack", "reason": "Amenaza o ataque con arma blanca (82%)", "confidence": 0.8165, "objects": [], "action_taken": "force_stop", "ts": 1796185849.3882432, "iso_time": "2026-12-02T04:30:49.605264+00:00"}
+{"event_type": "video_alert", "session_id": "555cd5a2-9f9e-4590-85c6-11a8cb0eee94", "channel": "canal2", "streamer": "streamer_2_sofia", "detector": "yolov8n+clip", "category": "dangerous_object", "reason": "Objeto peligroso detectado: scissors (63%), knife (52%)", "confidence": 0.6259, "objects": ["scissors (63%)", "knife (52%)"], "action_taken": "force_stop", "ts": 1796187188.6753376, "iso_time": "2026-12-02T04:53:11.769804+00:00"}
+{"event_type": "video_alert", "session_id": "1c5f2fe8-e416-4bbd-9eda-2e09b2610f04", "channel": "canal7", "streamer": "streamer_7_miguel", "detector": "yolov8n+clip", "category": "dangerous_object", "reason": "Objeto peligroso detectado: scissors (97%)", "confidence": 0.9681, "objects": ["scissors (97%)"], "action_taken": "force_stop", "ts": 1796187220.289109, "iso_time": "2026-12-02T04:53:42.567337+00:00"}
+
+--- Muestra de chat_malicioso en HDFS (/kick-peru/raw/chat_malicioso) ---
+{"session_id": "057925b4-843d-4c71-89d8-3db52aba55df", "channel": "canal10", "user": "lucia_10_2", "text": "callate baboso hdp", "blocked_reason": "Insulto evadido (h.d.p)", "severity": "high", "matched_rule": "obfuscated_profanity", "ts": 1796187434.312421, "iso_time": "2026-12-02T04:57:14.312428+00:00"}
+{"session_id": "5533a3cb-9535-46bf-8fc0-41dbff8110d1", "channel": "canal6", "user": "mateo_6_1", "text": "imbecil vete a dormir", "blocked_reason": "Lenguaje ofensivo / no apto (imbecil)", "severity": "medium", "matched_rule": "profanity_lexicon", "ts": 1796187434.7054832, "iso_time": "2026-12-02T04:57:14.705488+00:00"}
+{"session_id": "7b0a92f9-9034-4985-b3b0-0c59028b37f7", "channel": "canal5", "user": "carlos_5_1", "text": "imbecil vete a dormir", "blocked_reason": "Lenguaje ofensivo / no apto (imbecil)", "severity": "medium", "matched_rule": "profanity_lexicon", "ts": 1796187434.7644515, "iso_time": "2026-12-02T04:57:14.764457+00:00"}
+{"session_id": "c7913f7a-34c7-4a26-b826-ad3e9251b198", "channel": "canal8", "user": "alberto_8_2", "text": "visiten mi web http://spam-malicioso.xyz gratis", "blocked_reason": "Enlace sospechoso o posible phishing", "severity": "high", "matched_rule": "malicious_url", "ts": 1796187435.39931, "iso_time": "2026-12-02T04:57:15.399316+00:00"}
+{"session_id": "5533a3cb-9535-46bf-8fc0-41dbff8110d1", "channel": "canal6", "user": "fernanda_6_2", "text": "visiten mi web http://spam-malicioso.xyz gratis", "blocked_reason": "Enlace sospechoso o posible phishing", "severity": "high", "matched_rule": "malicious_url", "ts": 1796187437.602322, "iso_time": "2026-12-02T04:57:17.602327+00:00"}
+
+============================================================
+7. METRICAS CONSOLIDADAS (Spark Batch YARN -> metrics.json)
+============================================================
+Generado: 2026-12-02T05:15:50.404398+00:00 | Motor: Apache Spark 3.5.8-amzn-0 (yarn)
+Resumen: {"total_sessions": 33, "total_viewer_joins": 397, "total_chat_clean": 8857, "total_chat_malicious": 1343, "total_video_alerts": 3}
+Top 5 Streamers: [{"streamer": "streamer_3_fiorella", "total_sessions": 2, "total_minutes": 16.9, "avg_viewers_per_stream": 9.27, "peak_viewers": 15, "forced_stops": 0}, {"streamer": "streamer_10_rosa", "total_sessions": 1, "total_minutes": 11.28, "avg_viewers_per_stream": 4.65, "peak_viewers": 7, "forced_stops": 0}, {"streamer": "streamer_9_gabriela", "total_sessions": 1, "total_minutes": 11.27, "avg_viewers_per_stream": 5.5, "peak_viewers": 7, "forced_stops": 0}, {"streamer": "streamer_2_sofia", "total_sessions": 2, "total_minutes": 11.2, "avg_viewers_per_stream": 9.83, "peak_viewers": 17, "forced_stops": 1}, {"streamer": "streamer_4_elena", "total_sessions": 1, "total_minutes": 10.76, "avg_viewers_per_stream": 8.14, "peak_viewers": 13, "forced_stops": 0}]
+Top 5 Canales: [{"channel": "canal2", "total_joins": 64, "unique_viewers": 43, "chat_clean": 1145, "chat_blocked": 117, "video_alerts": 1}, {"channel": "canal1", "total_joins": 58, "unique_viewers": 33, "chat_clean": 764, "chat_blocked": 74, "video_alerts": 1}, {"channel": "canal3", "total_joins": 53, "unique_viewers": 42, "chat_clean": 1294, "chat_blocked": 154, "video_alerts": 0}, {"channel": "canal4", "total_joins": 43, "unique_viewers": 37, "chat_clean": 1198, "chat_blocked": 154, "video_alerts": 0}, {"channel": "canal6", "total_joins": 40, "unique_viewers": 31, "chat_clean": 961, "chat_blocked": 148, "video_alerts": 0}]
+Top 5 Toxicos: [{"user": "fernanda_6_2", "blocked_count": 56, "high_severity_count": 28, "last_reason": "Enlace sospechoso o posible phishing"}, {"user": "mateo_6_1", "blocked_count": 48, "high_severity_count": 23, "last_reason": "Lenguaje ofensivo / no apto (imbecil)"}, {"user": "ricardo_8_1", "blocked_count": 45, "high_severity_count": 23, "last_reason": "Lenguaje ofensivo evadido (m*erda)"}, {"user": "brayan_4_1", "blocked_count": 43, "high_severity_count": 18, "last_reason": "Enlace sospechoso o posible phishing"}, {"user": "jorge_4_2", "blocked_count": 43, "high_severity_count": 25, "last_reason": "Lenguaje ofensivo / no apto (estupido)"}]
+Alertas Video recientes: [{"channel": "canal7", "streamer": "streamer_7_miguel", "category": "dangerous_object", "detector": "yolov8n+clip", "reason": "Objeto peligroso detectado: scissors (97%)", "confidence": 0.9681, "iso_time": "2026-12-02T04:53:42.567337+00:00", "ts": 1796187220.289109}, {"channel": "canal2", "streamer": "streamer_2_sofia", "category": "dangerous_object", "detector": "yolov8n+clip", "reason": "Objeto peligroso detectado: scissors (63%), knife (52%)", "confidence": 0.6259, "iso_time": "2026-12-02T04:53:11.769804+00:00", "ts": 1796187188.6753376}, {"channel": "canal1", "streamer": "berly", "category": "blade_attack", "detector": "clip-vit-b32", "reason": "Amenaza o ataque con arma blanca (82%)", "confidence": 0.8165, "iso_time": "2026-12-02T04:30:49.605264+00:00", "ts": 1796185849.3882432}]
+============================================================

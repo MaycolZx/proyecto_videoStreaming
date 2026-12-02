@@ -3,109 +3,1198 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kick-Peru Live</title>
+  <title>KICK-PERU — Live Streaming</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <style>
-    * { box-sizing: border-box; }
-    body { margin:0; font-family: sans-serif; background:#0f172a; color:#f8fafc; display:flex; height:100vh; }
-    #sidebar { width:220px; flex-shrink:0; background:#1e293b; padding:15px; border-right:1px solid #334155; display:flex; flex-direction:column; overflow-y:auto; }
-    .canal-btn { display:flex; align-items:center; justify-content:space-between; width:100%; padding:10px; margin:6px 0; background:#334155; color:#fff; border:none; border-radius:6px; cursor:pointer; text-align:left; }
-    .canal-btn.active { background:#22c55e; color:#000; font-weight:bold; }
-    .ch-count { font-size:12px; padding:2px 7px; border-radius:999px; background:rgba(15,23,42,0.55); color:#e2e8f0; }
-    .canal-btn.active .ch-count { background:rgba(0,0,0,0.2); color:#000; }
-    .broadcast-box { margin-top:20px; padding-top:15px; border-top:1px solid #334155; }
-    .action-btn { display:block; width:100%; padding:10px; margin:6px 0; border:none; border-radius:6px; cursor:pointer; font-weight:bold; color:#fff; }
-    .btn-cam { background:#2563eb; }
-    .btn-screen { background:#7c3aed; }
-    .btn-stop { background:#dc2626; display:none; }
-    #status-txt { font-size:12px; color:#94a3b8; margin-top:8px; word-break:break-word; }
-    #main { flex:1; min-width:0; display:flex; flex-direction:column; padding:15px; }
-    #channel-header { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; flex-wrap:wrap; }
-    #viewer-badge { display:inline-flex; align-items:center; gap:6px; background:#1e293b; border:1px solid #334155; color:#f8fafc; padding:5px 12px; border-radius:999px; font-size:13px; font-weight:bold; }
-    .live-dot { width:8px; height:8px; border-radius:50%; background:#ef4444; display:inline-block; }
-    video { width:100%; max-height:75vh; min-height:220px; background:#000; border-radius:8px; object-fit:contain; }
-    #stream-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:8px; font-size:13px; color:#94a3b8; }
-    #play-btn { display:none; padding:6px 12px; background:#22c55e; color:#000; border:none; border-radius:6px; font-weight:bold; cursor:pointer; }
-    #alert-box { display:none; background:#dc2626; color:#fff; padding:12px; border-radius:6px; margin-bottom:10px; font-weight:bold; }
-    #chat-panel { width:320px; flex-shrink:0; background:#1e293b; display:flex; flex-direction:column; border-left:1px solid #334155; }
-    #messages { flex:1; overflow-y:auto; padding:12px; font-size:14px; }
-    .msg { margin-bottom:8px; word-break:break-word; }
-    .msg b { color:#4ade80; }
-    #chat-form { display:flex; padding:10px; border-top:1px solid #334155; }
-    #chat-input { flex:1; padding:8px; border-radius:4px; border:none; background:#0f172a; color:#fff; }
-    #chat-form button { margin-left:6px; padding:8px 12px; background:#22c55e; border:none; border-radius:4px; font-weight:bold; cursor:pointer; }
+    :root {
+      --bg-stage: #0b0e0f;
+      --bg-chrome: #14171a;
+      --bg-elevated: #1c2024;
+      --bg-hover: #24292e;
+      --border: #24292e;
+      --border-strong: #323940;
 
-    @media (max-width: 850px) {
-      body { flex-direction:column; height:auto; min-height:100vh; }
-      #main { order:1; width:100%; padding:10px; }
-      video { max-height:45vh; min-height:210px; }
-      #sidebar { order:2; width:100%; border-right:none; border-top:1px solid #334155; padding:10px; }
-      #sidebar h2 { margin:0 0 8px 0; font-size:18px; }
-      .channels-row { display:flex; gap:6px; }
-      .canal-btn { flex:1; text-align:center; margin:0; padding:8px; }
-      .broadcast-box { margin-top:10px; padding-top:10px; }
-      #chat-panel { order:3; width:100%; height:320px; border-left:none; border-top:1px solid #334155; }
+      --cyan: #00e5ff;
+      --cyan-hover: #33ecff;
+      --cyan-dim: rgba(0, 229, 255, 0.10);
+      --cyan-border: rgba(0, 229, 255, 0.32);
+      --cyan-ink: #041316;
+
+      --live: #ff3355;
+      --danger: #ff2e4c;
+      --danger-bg: #260b10;
+      --amber: #f5b82e;
+      --amber-bg: rgba(245, 184, 46, 0.12);
+
+      --text-primary: #f3f5f7;
+      --text-secondary: #9ba3ab;
+      --text-muted: #66707a;
+
+      --font-ui: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: var(--font-ui);
+      background: var(--bg-stage);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Scrollbars sobrios */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #2c333a transparent;
+    }
+    *::-webkit-scrollbar { width: 6px; height: 6px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb { background: #2c333a; border-radius: 3px; }
+    *::-webkit-scrollbar-thumb:hover { background: #3e4750; }
+
+    /* ================= TOP NAVBAR (Estilo Kick) ================= */
+    #topbar {
+      height: 54px;
+      flex-shrink: 0;
+      background: var(--bg-chrome);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      user-select: none;
+    }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 5px;
+      background: var(--cyan);
+      color: var(--cyan-ink);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.5px;
+    }
+    .brand-word {
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+    .brand-word span.accent { color: var(--cyan); }
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--cyan);
+      background: var(--cyan-dim);
+      border: 1px solid var(--cyan-border);
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: 2px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .top-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s, color 0.12s;
+    }
+    .top-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--cyan-border);
+      color: var(--cyan);
+    }
+    .top-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+    #user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 34px;
+      padding: 0 6px 0 8px;
+      background: var(--bg-stage);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .user-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      background: var(--cyan-dim);
+      border: 1px solid var(--cyan-border);
+      color: var(--cyan);
+      font-size: 11px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      text-transform: uppercase;
+    }
+    #user-pill button {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    #user-pill button:hover { color: var(--text-primary); border-color: var(--text-muted); }
+
+    /* ================= WORKSPACE 3 COLUMNAS ================= */
+    #workspace {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* ================= SIDEBAR IZQUIERDO ================= */
+    #sidebar {
+      width: 252px;
+      flex-shrink: 0;
+      background: var(--bg-chrome);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .side-head {
+      padding: 12px 14px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .side-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+    .flink-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--cyan);
+      background: var(--cyan-dim);
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+
+    #channels-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 2px 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .canal-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 8px 9px;
+      background: transparent;
+      color: var(--text-primary);
+      border: none;
+      border-left: 2px solid transparent;
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--font-ui);
+      transition: background 0.12s;
+    }
+    .canal-btn:hover { background: var(--bg-elevated); }
+    .canal-btn.active {
+      background: var(--bg-elevated);
+      border-left-color: var(--cyan);
+    }
+    .ch-avatar {
+      position: relative;
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--bg-hover);
+      border: 2px solid var(--border-strong);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+    .canal-btn.is-live .ch-avatar {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: var(--cyan-dim);
+    }
+    .ch-rank-tag {
+      position: absolute;
+      bottom: -3px;
+      right: -3px;
+      background: var(--bg-stage);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      padding: 0 3px;
+      border-radius: 3px;
+      line-height: 1.3;
+    }
+    .canal-btn.is-live .ch-rank-tag {
+      border-color: var(--cyan-border);
+      color: var(--cyan);
+    }
+    .ch-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .ch-name {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text-primary);
+    }
+    .ch-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .canal-btn.is-live .ch-sub { color: var(--text-secondary); }
+    .ch-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .ch-viewers {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+    .ch-offline-txt {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--live);
+      display: inline-block;
+    }
+    .trend-chip {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--cyan);
+      background: var(--cyan-dim);
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+
+    /* Dock de Emision en Sidebar */
+    .broadcast-box {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      background: #101316;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .broadcast-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      width: 100%;
+      height: 36px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 13px;
+      transition: background 0.12s, transform 0.08s;
+    }
+    .action-btn:active { transform: translateY(1px); }
+    .action-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .btn-cam {
+      background: var(--cyan);
+      color: var(--cyan-ink);
+    }
+    .btn-cam:hover { background: var(--cyan-hover); }
+    .btn-screen {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+    }
+    .btn-screen:hover { background: var(--bg-hover); border-color: var(--cyan-border); color: var(--cyan); }
+    .btn-stop {
+      background: var(--danger);
+      color: #fff;
+      display: none;
+    }
+    .btn-stop:hover { background: #e11d48; }
+    #status-txt {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.35;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    /* ================= STAGE PRINCIPAL (VIDEO + INFO BAR) ================= */
+    #main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-stage);
+      overflow-y: auto;
+    }
+    #alert-box {
+      display: none;
+      margin: 12px 16px 0;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger);
+      border-left: 4px solid var(--danger);
+      color: #ffd6dc;
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .player-stage {
+      position: relative;
+      width: 100%;
+      background: #000;
+      aspect-ratio: 16 / 9;
+      max-height: calc(100vh - 175px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid var(--border);
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      background: #000;
+      object-fit: contain;
+      display: block;
+    }
+    #offline-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: radial-gradient(circle at 50% 45%, #11181c 0%, #07090b 75%);
+      pointer-events: none;
+      text-align: center;
+      padding: 20px;
+    }
+    #offline-overlay.hidden { display: none; }
+    .offline-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--text-secondary);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+    .offline-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .offline-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      max-width: 380px;
+    }
+
+    .player-live-tag {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: rgba(11, 14, 15, 0.85);
+      border: 1px solid rgba(255, 51, 85, 0.5);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      padding: 4px 9px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+    .player-live-tag.on { display: inline-flex; }
+
+    /* Barra inferior del Streamer (exacto estilo Kick) */
+    .stream-footer {
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .streamer-identity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .streamer-avatar {
+      width: 46px;
+      height: 46px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      border: 2px solid var(--border-strong);
+      color: var(--text-secondary);
+      font-weight: 800;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      text-transform: uppercase;
+    }
+    .streamer-avatar.live {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: var(--cyan-dim);
+    }
+    .streamer-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    #channel-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stream-tags {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .tag-chip {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .tag-chip.cyan {
+      color: var(--cyan);
+      background: var(--cyan-dim);
+      border-color: var(--cyan-border);
+    }
+
+    .stream-stats-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    #viewer-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg-chrome);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      display: inline-block;
+    }
+    .live-dot.on { background: var(--live); }
+
+    #play-btn {
+      display: none;
+      padding: 7px 14px;
+      background: var(--cyan);
+      color: var(--cyan-ink);
+      border: none;
+      border-radius: 6px;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    #play-btn:hover { background: var(--cyan-hover); }
+
+    /* ================= CHAT DERECHO (Estilo Kick) ================= */
+    #chat-panel {
+      width: 340px;
+      flex-shrink: 0;
+      background: var(--bg-chrome);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    #chat-header {
+      height: 44px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+    #chat-lock-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    #chat-lock-pill.open {
+      background: var(--cyan-dim);
+      color: var(--cyan);
+      border-color: var(--cyan-border);
+    }
+
+    #messages {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 10px 12px;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .msg {
+      word-break: break-word;
+      line-height: 1.42;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+    .msg:hover { background: rgba(255, 255, 255, 0.02); }
+    .msg b { font-weight: 700; }
+    .msg.mod {
+      background: var(--amber-bg);
+      border-left: 2px solid var(--amber);
+      padding: 5px 8px;
+      color: #fde68a;
+      font-size: 12px;
+    }
+    .msg.mod b { color: var(--amber); }
+    .msg.sys {
+      color: var(--text-muted);
+      font-size: 12px;
+      padding: 4px 6px;
+      background: var(--bg-stage);
+      border-radius: 4px;
+    }
+    .msg.danger {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger);
+      padding: 8px 10px;
+      border-radius: 6px;
+      color: #ffd6dc;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    #chat-form {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      background: #101316;
+      display: flex;
+      gap: 8px;
+    }
+    #chat-input {
+      flex: 1;
+      height: 38px;
+      padding: 0 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-stage);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.12s;
+    }
+    #chat-input:focus { border-color: var(--cyan); }
+    #chat-input:disabled { opacity: 0.5; cursor: not-allowed; }
+    #chat-send {
+      height: 38px;
+      padding: 0 14px;
+      background: var(--cyan);
+      color: var(--cyan-ink);
+      border: none;
+      border-radius: 6px;
+      font-family: var(--font-ui);
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    #chat-send:hover:not(:disabled) { background: var(--cyan-hover); }
+    #chat-send:disabled {
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    /* ================= MODALES (NICKNAME + METRICAS) ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 10, 0.86);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+    .modal-backdrop.hidden { display: none; }
+    .modal-card {
+      background: var(--bg-chrome);
+      border: 1px solid var(--border-strong);
+      border-top: 3px solid var(--cyan);
+      border-radius: 10px;
+      width: 100%;
+      max-width: 410px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .modal-card h2 {
+      margin: 0 0 6px 0;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .modal-card h2 span { color: var(--cyan); }
+    .modal-card p {
+      margin: 0 0 16px 0;
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .modal-input {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-stage);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+      margin-bottom: 8px;
+    }
+    .modal-input:focus { border-color: var(--cyan); }
+    .modal-err { color: var(--danger); font-size: 12px; min-height: 16px; margin-bottom: 10px; }
+    .modal-btn {
+      width: 100%;
+      height: 42px;
+      background: var(--cyan);
+      color: var(--cyan-ink);
+      border: none;
+      border-radius: 6px;
+      font-family: var(--font-ui);
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .modal-btn:hover { background: var(--cyan-hover); }
+
+    /* Dashboard de Metricas */
+    .metrics-card {
+      background: var(--bg-stage);
+      border: 1px solid var(--border-strong);
+      border-top: 3px solid var(--cyan);
+      border-radius: 10px;
+      width: 100%;
+      max-width: 1120px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+    }
+    .metrics-head {
+      background: var(--bg-chrome);
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .metrics-head h2 { margin: 0; font-size: 17px; font-weight: 800; color: var(--text-primary); }
+    .metrics-head h2 span { color: var(--cyan); }
+    #metrics-updated {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+    .metrics-actions { display: flex; align-items: center; gap: 8px; }
+    .btn-recalc {
+      height: 34px;
+      padding: 0 14px;
+      background: var(--cyan);
+      color: var(--cyan-ink);
+      border: none;
+      border-radius: 6px;
+      font-family: var(--font-ui);
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .btn-recalc:hover:not(:disabled) { background: var(--cyan-hover); }
+    .btn-recalc:disabled { background: var(--bg-elevated); color: var(--text-muted); cursor: not-allowed; }
+    .btn-close {
+      height: 34px;
+      padding: 0 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      border-radius: 6px;
+      font-family: var(--font-ui);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .btn-close:hover { background: var(--bg-hover); }
+
+    .metrics-body { padding: 16px; overflow-y: auto; flex: 1; }
+    #metrics-banner {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--cyan-dim);
+      border: 1px solid var(--cyan-border);
+      color: var(--cyan);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi-box {
+      background: var(--bg-chrome);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .kpi-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--cyan);
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-box.danger .kpi-val { color: var(--live); }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .panel-box {
+      background: var(--bg-chrome);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+    }
+    .panel-box h3 {
+      margin: 0 0 12px 0;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-secondary);
+    }
+    table.m-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.m-table th, table.m-table td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    table.m-table th {
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    table.m-table tbody tr:hover { background: var(--bg-elevated); }
+    .empty-msg { color: var(--text-muted); font-size: 13px; padding: 6px 0; }
+
+    /* ================= RESPONSIVE MOVIL ================= */
+    @media (max-width: 960px) {
+      body { height: auto; min-height: 100vh; overflow: auto; }
+      #topbar { padding: 0 10px; }
+      .brand-tag { display: none; }
+      #workspace { flex-direction: column; overflow: visible; }
+      #main { order: 1; overflow: visible; }
+      .player-stage { max-height: 46vh; }
+      .stream-footer { padding: 12px; }
+      #sidebar {
+        order: 2;
+        width: 100%;
+        border-right: none;
+        border-top: 1px solid var(--border);
+      }
+      #channels-list { max-height: 240px; }
+      #chat-panel {
+        order: 3;
+        width: 100%;
+        height: 360px;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
     }
   </style>
 </head>
 <body>
-  <div id="sidebar">
-    <h2>Kick-Peru</h2>
-    <p style="font-size:12px;color:#94a3b8;margin:0 0 6px 0;">Elige un canal:</p>
-    <div class="channels-row">
-      <button class="canal-btn active" onclick="selectChannel('canal1', this)"><span>Canal 1</span><span class="ch-count" id="cnt-canal1">0</span></button>
-      <button class="canal-btn" onclick="selectChannel('canal2', this)"><span>Canal 2</span><span class="ch-count" id="cnt-canal2">0</span></button>
-      <button class="canal-btn" onclick="selectChannel('canal3', this)"><span>Canal 3</span><span class="ch-count" id="cnt-canal3">0</span></button>
-    </div>
 
-    <div class="broadcast-box">
-      <p style="font-size:12px;color:#94a3b8;margin-top:0;">Transmitir en este canal:</p>
-      <button class="action-btn btn-cam" id="btn-cam" onclick="startBroadcast('camera')">Transmitir Camara</button>
-      <button class="action-btn btn-screen" id="btn-screen" onclick="startBroadcast('screen')">Transmitir Pantalla</button>
-      <button class="action-btn btn-stop" id="btn-stop" onclick="stopBroadcast()">Detener Transmision</button>
-      <div id="status-txt">Modo: Espectador</div>
+  <!-- MODAL OBLIGATORIO DE IDENTIDAD -->
+  <div id="nick-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h2>Entrar a <span>KICK-PERU</span></h2>
+      <p>Elige tu nickname para ver directos, participar en el chat moderado o transmitir en vivo.</p>
+      <form onsubmit="submitNickname(event)">
+        <input id="nick-input" class="modal-input" maxlength="30" placeholder="Ej. maycol_pe" autocomplete="off" autofocus />
+        <div id="nick-err" class="modal-err"></div>
+        <button type="submit" class="modal-btn">Continuar</button>
+      </form>
     </div>
   </div>
 
-  <div id="main">
-    <div id="alert-box">ALERTA DE VIOLENCIA DETECTADA EN ESTE STREAM</div>
-    <div id="channel-header">
-      <h3 id="channel-title" style="margin:0;">Viendo: canal1</h3>
-      <span id="viewer-badge"><span class="live-dot"></span><span id="viewer-count">0 espectadores</span></span>
-    </div>
-    <video id="video" controls autoplay muted playsinline webkit-playsinline></video>
-    <div id="stream-bar">
-      <span id="stream-state">Esperando transmision...</span>
-      <button id="play-btn" onclick="forcePlay()">Tocar para ver video</button>
+  <!-- MODAL DASHBOARD METRICAS SPARK BATCH -->
+  <div id="metrics-modal" class="modal-backdrop hidden">
+    <div class="metrics-card">
+      <div class="metrics-head">
+        <div>
+          <h2>Métricas <span>Spark Batch (YARN)</span></h2>
+          <div id="metrics-updated">Última actualización: --</div>
+        </div>
+        <div class="metrics-actions">
+          <button id="btn-recalc" class="btn-recalc" onclick="triggerRecalculate()">Recalcular ahora</button>
+          <button class="btn-close" onclick="closeMetrics()">Cerrar</button>
+        </div>
+      </div>
+      <div class="metrics-body">
+        <div id="metrics-banner"></div>
+        <div class="kpi-grid" id="kpi-grid"></div>
+        <div class="charts-grid">
+          <div class="panel-box">
+            <h3>Ranking Histórico de Canales (Visitas vs Alertas)</h3>
+            <canvas id="chart-channels" height="170"></canvas>
+          </div>
+          <div class="panel-box">
+            <h3>Tiempo de Transmisión por Streamer (minutos)</h3>
+            <canvas id="chart-streamers" height="170"></canvas>
+          </div>
+        </div>
+        <div class="panel-box">
+          <h3>Métricas por Streamer y Transmisiones</h3>
+          <div id="tbl-streamers"></div>
+        </div>
+        <div class="panel-box">
+          <h3>Ranking Histórico por Canal</h3>
+          <div id="tbl-channels"></div>
+        </div>
+        <div class="panel-box">
+          <h3>Usuarios Más Tóxicos (Moderación Chat)</h3>
+          <div id="tbl-toxic"></div>
+        </div>
+        <div class="panel-box">
+          <h3>Alertas de Violencia / Contenido Peligroso (IA Video)</h3>
+          <div id="tbl-alerts"></div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div id="chat-panel">
-    <div style="padding:12px;border-bottom:1px solid #334155;font-weight:bold;">Chat en vivo</div>
-    <div id="messages"></div>
-    <form id="chat-form" onsubmit="sendMsg(event)">
-      <input id="chat-input" placeholder="Escribe un mensaje..." autocomplete="off" />
-      <button type="submit">Enviar</button>
-    </form>
+  <!-- TOP NAVBAR -->
+  <header id="topbar">
+    <div class="brand">
+      <div class="brand-mark">K</div>
+      <div class="brand-word"><span class="accent">KICK</span><span>PERU</span></div>
+      <span class="brand-tag">LIVE V2</span>
+    </div>
+
+    <div class="topbar-right">
+      <button class="top-btn" id="btn-metrics" onclick="openMetrics()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>
+        </svg>
+        <span>Métricas</span>
+      </button>
+      <div id="user-pill">
+        <span class="user-avatar" id="user-avatar">?</span>
+        <span id="user-label">@--</span>
+        <button onclick="changeNickname()">Cambiar</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- WORKSPACE PRINCIPAL -->
+  <div id="workspace">
+    <!-- SIDEBAR IZQUIERDO -->
+    <aside id="sidebar">
+      <div class="side-head">
+        <span class="side-title">Top Canales</span>
+        <span class="flink-pill">FLINK 1M</span>
+      </div>
+      <div id="channels-list"></div>
+
+      <div class="broadcast-box">
+        <div class="broadcast-title">Estudio en vivo</div>
+        <button class="action-btn btn-cam" id="btn-cam" onclick="startBroadcast('camera')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2"/>
+          </svg>
+          <span>Transmitir Cámara</span>
+        </button>
+        <button class="action-btn btn-screen" id="btn-screen" onclick="startBroadcast('screen')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>
+          </svg>
+          <span>Transmitir Pantalla</span>
+        </button>
+        <button class="action-btn btn-stop" id="btn-stop" onclick="stopBroadcast(false, 'manual_stop')">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="6" width="12" height="12" rx="2"/>
+          </svg>
+          <span>Detener Transmisión</span>
+        </button>
+        <div id="status-txt">Modo: Espectador</div>
+      </div>
+    </aside>
+
+    <!-- STAGE DE VIDEO -->
+    <main id="main">
+      <div id="alert-box"></div>
+      <div class="player-stage">
+        <video id="video" controls autoplay muted playsinline webkit-playsinline></video>
+        <div class="player-live-tag" id="player-live-tag"><span class="dot-live"></span>EN VIVO</div>
+        <div id="offline-overlay">
+          <span class="offline-badge">CANAL OFFLINE</span>
+          <div class="offline-title" id="offline-title">canal1 no está transmitiendo</div>
+          <div class="offline-sub" id="stream-state">Selecciona un canal EN VIVO en la barra lateral o inicia tu propia transmisión.</div>
+        </div>
+      </div>
+
+      <div class="stream-footer">
+        <div class="streamer-identity">
+          <div class="streamer-avatar" id="streamer-avatar">C1</div>
+          <div class="streamer-meta">
+            <h1 id="channel-title">canal1</h1>
+            <div class="stream-tags">
+              <span id="streamer-handle">Sin transmisión activa</span>
+              <span class="tag-chip cyan">WebRTC</span>
+              <span class="tag-chip">IA Moderación</span>
+              <span class="tag-chip">Apache Flink</span>
+            </div>
+          </div>
+        </div>
+        <div class="stream-stats-right">
+          <button id="play-btn" onclick="forcePlay()">Tocar para ver video</button>
+          <span id="viewer-badge">
+            <span class="live-dot" id="live-dot"></span>
+            <span id="viewer-count">OFFLINE · 0</span>
+          </span>
+        </div>
+      </div>
+    </main>
+
+    <!-- PANEL DE CHAT DERECHO -->
+    <section id="chat-panel">
+      <div id="chat-header">
+        <span>Chat del directo</span>
+        <span id="chat-lock-pill">Bloqueado</span>
+      </div>
+      <div id="messages"></div>
+      <form id="chat-form" onsubmit="sendMsg(event)">
+        <input id="chat-input" placeholder="Chat bloqueado: canal OFFLINE" autocomplete="off" disabled />
+        <button id="chat-send" type="submit" disabled>Enviar</button>
+      </form>
+    </section>
   </div>
 
   <script>
     const WS_PROTO = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const RTC_CONFIG = {
-      iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
-    };
-    const user = "User_" + Math.floor(Math.random() * 1000);
+    const RTC_CONFIG = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
+    const CHAT_COLORS = ["#00e5ff", "#38bdf8", "#2dd4bf", "#4ade80", "#fbbf24", "#fb7185", "#a78bfa", "#22d3ee"];
+
+    let currentUser = "";
     let currentChannel = "canal1";
+    let channelsSnapshot = [];
+    let currentChannelLive = false;
+
     let ws = null;
     let pcPub = null;
     let pcSub = null;
     let localStream = null;
     let whipSessionUrl = null;
+    let whepSessionUrl = null;
     let retryTimer = null;
+    let disconnectTimer = null;
+    let metricsPollTimer = null;
+    let chartChannels = null;
+    let chartStreamers = null;
+
+    function colorForUser(name) {
+      let h = 0;
+      const s = String(name || "");
+      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+      return CHAT_COLORS[h % CHAT_COLORS.length];
+    }
+
+    function channelShortCode(ch) {
+      const m = String(ch || "").match(/\d+/);
+      return m ? "C" + m[0] : (ch || "CH").slice(0, 2).toUpperCase();
+    }
 
     function setStatus(msg, isError = false) {
-      const status = document.getElementById("status-txt");
-      status.innerText = msg;
-      status.style.color = isError ? "#f87171" : "#94a3b8";
+      const el = document.getElementById("status-txt");
+      el.innerText = msg;
+      el.style.color = isError ? "#ff5c77" : "#9ba3ab";
+    }
+
+    function showDangerBanner(text) {
+      const box = document.getElementById("alert-box");
+      box.innerText = text;
+      box.style.display = "block";
+    }
+
+    function hideDangerBanner() {
+      const box = document.getElementById("alert-box");
+      box.style.display = "none";
+      box.innerText = "";
     }
 
     function reportClientError(context, err) {
@@ -113,14 +1202,197 @@
       fetch("/client-log", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ user, channel: currentChannel, detail })
+        body: JSON.stringify({ user: currentUser, channel: currentChannel, detail })
       }).catch(() => {});
       return detail;
     }
 
-    let whepSessionUrl = null;
-    let disconnectTimer = null;
+    /* ================= IDENTIDAD OBLIGATORIA ================= */
+    function setUserUI(nick) {
+      document.getElementById("user-label").innerText = "@" + nick;
+      document.getElementById("user-avatar").innerText = nick.slice(0, 1).toUpperCase();
+    }
 
+    function submitNickname(e) {
+      e.preventDefault();
+      const input = document.getElementById("nick-input");
+      const err = document.getElementById("nick-err");
+      const val = input.value.trim();
+      if (val.length < 2) {
+        err.innerText = "El nombre debe tener al menos 2 caracteres.";
+        return;
+      }
+      if (!/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ _.-]+$/.test(val)) {
+        err.innerText = "Usa solo letras, números, espacios o _ . -";
+        return;
+      }
+      err.innerText = "";
+      currentUser = val;
+      sessionStorage.setItem("kick_nickname", currentUser);
+      setUserUI(currentUser);
+      document.getElementById("nick-modal").classList.add("hidden");
+      initSession();
+    }
+
+    async function changeNickname() {
+      if (localStream) await stopBroadcast(false, "manual_stop");
+      stopViewer();
+      if (ws) { ws.onclose = null; ws.close(); ws = null; }
+      sessionStorage.removeItem("kick_nickname");
+      document.getElementById("nick-input").value = currentUser;
+      document.getElementById("nick-modal").classList.remove("hidden");
+    }
+
+    function initSession() {
+      connectChat(currentChannel);
+      fetch("/api/streams", { cache: "no-store" })
+        .then(r => r.json())
+        .then(d => {
+          if (d && d.channels) applyChannelsSnapshot(d.channels);
+        })
+        .catch(() => {});
+    }
+
+    /* ================= TOP CANALES DINAMICO ================= */
+    function getChannelInfo(ch) {
+      return channelsSnapshot.find(x => x.channel === ch) || {
+        channel: ch, is_live: false, streamer: null, viewers: 0, joins_1m: 0, unique_viewers_1m: 0, rank: 0
+      };
+    }
+
+    function applyChannelsSnapshot(channels) {
+      const prevLive = currentChannelLive;
+      channelsSnapshot = channels;
+
+      const list = document.getElementById("channels-list");
+      list.innerHTML = "";
+
+      channels.forEach(item => {
+        const btn = document.createElement("button");
+        btn.className = "canal-btn" + (item.is_live ? " is-live" : "") + (item.channel === currentChannel ? " active" : "");
+        btn.onclick = () => selectChannel(item.channel);
+
+        const avatar = document.createElement("div");
+        avatar.className = "ch-avatar";
+        avatar.textContent = channelShortCode(item.channel);
+        const rankTag = document.createElement("span");
+        rankTag.className = "ch-rank-tag";
+        rankTag.textContent = "#" + item.rank;
+        avatar.appendChild(rankTag);
+
+        const info = document.createElement("div");
+        info.className = "ch-info";
+        const name = document.createElement("div");
+        name.className = "ch-name";
+        name.textContent = item.channel.toUpperCase();
+        const sub = document.createElement("div");
+        sub.className = "ch-sub";
+        sub.textContent = item.is_live ? `@${item.streamer}` : "Offline";
+        info.appendChild(name);
+        info.appendChild(sub);
+
+        const right = document.createElement("div");
+        right.className = "ch-right";
+        if (item.is_live) {
+          const vw = document.createElement("span");
+          vw.className = "ch-viewers";
+          const dot = document.createElement("span");
+          dot.className = "dot-live";
+          vw.appendChild(dot);
+          vw.appendChild(document.createTextNode(String(item.viewers)));
+          right.appendChild(vw);
+          if (item.joins_1m > 0) {
+            const tr = document.createElement("span");
+            tr.className = "trend-chip";
+            tr.textContent = `+${item.joins_1m}/1m`;
+            right.appendChild(tr);
+          }
+        } else {
+          const off = document.createElement("span");
+          off.className = "ch-offline-txt";
+          off.textContent = "OFF";
+          right.appendChild(off);
+        }
+
+        btn.appendChild(avatar);
+        btn.appendChild(info);
+        btn.appendChild(right);
+        list.appendChild(btn);
+      });
+
+      const cur = getChannelInfo(currentChannel);
+      currentChannelLive = !!cur.is_live;
+
+      const titleEl = document.getElementById("channel-title");
+      const handleEl = document.getElementById("streamer-handle");
+      const avatarEl = document.getElementById("streamer-avatar");
+      const dot = document.getElementById("live-dot");
+      const badgeTxt = document.getElementById("viewer-count");
+      const liveTag = document.getElementById("player-live-tag");
+      const offlineOverlay = document.getElementById("offline-overlay");
+      const offlineTitle = document.getElementById("offline-title");
+      const chatInput = document.getElementById("chat-input");
+      const chatSend = document.getElementById("chat-send");
+      const lockPill = document.getElementById("chat-lock-pill");
+
+      if (cur.is_live) {
+        const isMe = cur.streamer === currentUser && !!localStream;
+        titleEl.innerText = isMe ? `${cur.channel.toUpperCase()} — Transmitiendo en vivo` : `${cur.channel.toUpperCase()} en vivo`;
+        handleEl.innerText = `@${cur.streamer}`;
+        avatarEl.innerText = (cur.streamer || cur.channel).slice(0, 2).toUpperCase();
+        avatarEl.classList.add("live");
+        dot.classList.add("on");
+        liveTag.classList.add("on");
+        offlineOverlay.classList.add("hidden");
+        badgeTxt.innerText = `${cur.viewers} ${cur.viewers === 1 ? "espectador" : "espectadores"}`;
+
+        chatInput.disabled = false;
+        chatSend.disabled = false;
+        chatInput.placeholder = "Enviar un mensaje al chat...";
+        lockPill.textContent = "Activo";
+        lockPill.classList.add("open");
+
+        if (!localStream && (!prevLive || !pcSub)) {
+          loadVideo(currentChannel);
+        }
+      } else {
+        titleEl.innerText = `${cur.channel.toUpperCase()}`;
+        handleEl.innerText = "Canal fuera de línea";
+        avatarEl.innerText = channelShortCode(cur.channel);
+        avatarEl.classList.remove("live");
+        dot.classList.remove("on");
+        liveTag.classList.remove("on");
+        badgeTxt.innerText = "OFFLINE · 0";
+
+        chatInput.disabled = true;
+        chatSend.disabled = true;
+        chatInput.value = "";
+        chatInput.placeholder = "Chat bloqueado: canal OFFLINE";
+        lockPill.textContent = "Bloqueado";
+        lockPill.classList.remove("open");
+
+        if (!localStream) {
+          stopViewer();
+          document.getElementById("video").srcObject = null;
+          offlineOverlay.classList.remove("hidden");
+          offlineTitle.innerText = `${cur.channel.toUpperCase()} está fuera de línea`;
+          document.getElementById("stream-state").innerText = "Elige un canal EN VIVO en la barra lateral o inicia tu transmisión desde el estudio.";
+        }
+      }
+    }
+
+    async function selectChannel(channel) {
+      if (channel === currentChannel) return;
+      if (localStream) await stopBroadcast(false, "channel_switch");
+      stopViewer();
+      hideDangerBanner();
+      currentChannel = channel;
+      currentChannelLive = false;
+      connectChat(channel);
+      applyChannelsSnapshot(channelsSnapshot);
+    }
+
+    /* ================= VISUALIZACION WEBRTC (WHEP) ================= */
     function forcePlay() {
       const video = document.getElementById("video");
       video.muted = true;
@@ -143,11 +1415,13 @@
     }
 
     async function loadVideo(channel) {
+      if (!currentUser || localStream) return;
+      const cur = getChannelInfo(channel);
+      if (!cur.is_live) return;
+
       stopViewer();
       const video = document.getElementById("video");
-      const streamState = document.getElementById("stream-state");
       video.srcObject = null;
-      streamState.innerText = "Buscando transmision en " + channel + "...";
 
       try {
         pcSub = new RTCPeerConnection(RTC_CONFIG);
@@ -160,7 +1434,7 @@
           video.muted = true;
           video.playsInline = true;
           video.srcObject = (evt.streams && evt.streams[0]) ? evt.streams[0] : remoteStream;
-          streamState.innerText = "EN VIVO: " + channel;
+          document.getElementById("offline-overlay").classList.add("hidden");
           video.play().then(() => {
             document.getElementById("play-btn").style.display = "none";
           }).catch(() => {
@@ -173,149 +1447,172 @@
           const st = pcSub.connectionState;
           if (st === "connected") {
             if (disconnectTimer) { clearTimeout(disconnectTimer); disconnectTimer = null; }
-            streamState.innerText = "EN VIVO: " + channel;
           } else if (st === "disconnected") {
             if (!disconnectTimer) {
               disconnectTimer = setTimeout(() => {
-                if (pcSub && pcSub.connectionState !== "connected" && !localStream && currentChannel === channel) {
+                if (pcSub && pcSub.connectionState !== "connected" && !localStream && currentChannel === channel && currentChannelLive) {
                   loadVideo(channel);
                 }
               }, 5000);
             }
           } else if (st === "failed" || st === "closed") {
-            streamState.innerText = "Reconectando " + channel + "...";
             stopViewer();
-            retryTimer = setTimeout(() => {
-              if (!localStream && currentChannel === channel) loadVideo(channel);
-            }, 3000);
+            if (!localStream && currentChannel === channel && currentChannelLive) {
+              retryTimer = setTimeout(() => loadVideo(channel), 2500);
+            }
           }
         };
 
         const offer = await pcSub.createOffer();
         await pcSub.setLocalDescription(offer);
+        await waitIceGathering(pcSub);
 
-        await new Promise(resolve => {
-          if (pcSub.iceGatheringState === "complete") return resolve();
-          const check = () => {
-            if (pcSub && pcSub.iceGatheringState === "complete") {
-              pcSub.removeEventListener("icegatheringstatechange", check);
-              resolve();
-            }
-          };
-          pcSub.addEventListener("icegatheringstatechange", check);
-          setTimeout(resolve, 1500);
-        });
-
-        const whepUrl = `/webrtc/${channel}/whep`;
-        const resp = await fetch(whepUrl, {
+        const resp = await fetch(`/webrtc/${channel}/whep`, {
           method: "POST",
           headers: { "Content-Type": "application/sdp" },
           body: pcSub.localDescription.sdp
         });
 
         if (!resp.ok) {
-          streamState.innerText = "Sin transmision activa en " + channel + " (esperando...)";
           stopViewer();
-          retryTimer = setTimeout(() => {
-            if (!localStream && currentChannel === channel) loadVideo(channel);
-          }, 3000);
+          if (!localStream && currentChannel === channel && currentChannelLive) {
+            retryTimer = setTimeout(() => loadVideo(channel), 2500);
+          }
           return;
         }
 
         whepSessionUrl = resp.headers.get("Location");
         const answerSdp = await resp.text();
         await pcSub.setRemoteDescription({ type: "answer", sdp: answerSdp });
-        streamState.innerText = "Conectando video en " + channel + "...";
       } catch (err) {
         stopViewer();
-        retryTimer = setTimeout(() => {
-          if (!localStream && currentChannel === channel) loadVideo(channel);
-        }, 3000);
+        if (!localStream && currentChannel === channel && currentChannelLive) {
+          retryTimer = setTimeout(() => loadVideo(channel), 2500);
+        }
       }
     }
 
-    function updateViewerCounts(counts) {
-      if (!counts) return;
-      ["canal1", "canal2", "canal3"].forEach(ch => {
-        const el = document.getElementById("cnt-" + ch);
-        if (el) el.innerText = counts[ch] || 0;
+    function waitIceGathering(pc) {
+      return new Promise(resolve => {
+        if (!pc || pc.iceGatheringState === "complete") return resolve();
+        const check = () => {
+          if (pc && pc.iceGatheringState === "complete") {
+            pc.removeEventListener("icegatheringstatechange", check);
+            resolve();
+          }
+        };
+        pc.addEventListener("icegatheringstatechange", check);
+        setTimeout(resolve, 1500);
       });
-      const current = counts[currentChannel] || 0;
-      const label = current === 1 ? "1 espectador" : `${current} espectadores`;
-      document.getElementById("viewer-count").innerText = label;
+    }
+
+    /* ================= CHAT + WEBSOCKETS ================= */
+    function appendChatLine(htmlClass, author, text) {
+      const div = document.createElement("div");
+      div.className = "msg " + htmlClass;
+      if (author) {
+        const b = document.createElement("b");
+        b.textContent = `${author}: `;
+        if (!htmlClass) b.style.color = colorForUser(author);
+        div.appendChild(b);
+      }
+      div.appendChild(document.createTextNode(text || ""));
+      const msgs = document.getElementById("messages");
+      msgs.appendChild(div);
+      msgs.scrollTop = msgs.scrollHeight;
     }
 
     function connectChat(channel) {
-      if (ws) ws.close();
+      if (!currentUser) return;
+      if (ws) { ws.onclose = null; ws.close(); }
       document.getElementById("messages").innerHTML = "";
-      document.getElementById("alert-box").style.display = "none";
-      ws = new WebSocket(`${WS_PROTO}//${window.location.host}/ws/${channel}/${user}`);
-      ws.onmessage = (e) => {
+      ws = new WebSocket(`${WS_PROTO}//${window.location.host}/ws/${channel}/${encodeURIComponent(currentUser)}`);
+      ws.onmessage = async (e) => {
         const data = JSON.parse(e.data);
-        if (data.event_type === "viewers") {
-          updateViewerCounts(data.counts);
-        } else if (data.event_type === "alert") {
-          const box = document.getElementById("alert-box");
-          box.innerText = "ALERTA: " + data.reason;
-          box.style.display = "block";
-        } else {
-          const div = document.createElement("div");
-          div.className = "msg";
-          const b = document.createElement("b");
-          b.textContent = `${data.user}: `;
-          div.appendChild(b);
-          div.appendChild(document.createTextNode(data.text || ""));
-          const msgs = document.getElementById("messages");
-          msgs.appendChild(div);
-          msgs.scrollTop = msgs.scrollHeight;
+        if (data.event_type === "channels_update") {
+          applyChannelsSnapshot(data.channels || []);
+        } else if (data.event_type === "force_stop") {
+          const msg = `TRANSMISIÓN CORTADA AUTOMÁTICAMENTE POR CONTENIDO PELIGROSO — Motivo: ${data.reason} (Streamer: @${data.streamer})`;
+          showDangerBanner(msg);
+          appendChatLine("danger", "[SISTEMA IA]", msg);
+          if (localStream || pcPub) {
+            await stopBroadcast(true, "danger_cutoff", false);
+            setStatus("Corte automático: " + data.reason, true);
+          } else {
+            stopViewer();
+            document.getElementById("video").srcObject = null;
+            document.getElementById("offline-overlay").classList.remove("hidden");
+            document.getElementById("offline-title").innerText = "Transmisión suspendida por seguridad";
+            document.getElementById("stream-state").innerText = data.reason;
+          }
+        } else if (data.event_type === "system") {
+          appendChatLine("sys", "", data.text);
+        } else if (data.event_type === "chat") {
+          const isMod = data.is_moderation || (data.user || "").includes("Moderador");
+          appendChatLine(isMod ? "mod" : "", data.user, data.text);
+        }
+      };
+      ws.onclose = () => {
+        if (currentUser && currentChannel === channel) {
+          setTimeout(() => {
+            if (currentUser && currentChannel === channel) connectChat(channel);
+          }, 2500);
         }
       };
     }
 
-    function selectChannel(channel, btn) {
-      if (localStream) stopBroadcast();
-      currentChannel = channel;
-      document.getElementById("channel-title").innerText = "Viendo: " + channel;
-      document.querySelectorAll(".canal-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      loadVideo(channel);
-      connectChat(channel);
+    function sendMsg(e) {
+      e.preventDefault();
+      const input = document.getElementById("chat-input");
+      if (!currentChannelLive || !ws || ws.readyState !== WebSocket.OPEN) return;
+      if (input.value.trim()) {
+        ws.send(input.value.trim());
+        input.value = "";
+      }
     }
 
+    /* ================= TRANSMISION (WHIP + LIFECYCLE) ================= */
     async function startBroadcast(mode) {
+      if (!currentUser) return;
+      let startedOnBackend = false;
       try {
         if (!navigator.mediaDevices) {
-          const msg = "Tu navegador bloqueo camara/pantalla porque no estas en HTTPS. Usa el enlace https://...trycloudflare.com";
+          const msg = "Tu navegador bloqueó cámara/pantalla por no usar HTTPS. Abre el enlace https://...trycloudflare.com";
           setStatus("Error: " + msg, true);
-          reportClientError("mediaDevices", new Error(msg));
           alert(msg);
           return;
         }
-        if (pcPub || localStream) {
-          await stopBroadcast(true);
-        }
+        hideDangerBanner();
+        if (pcPub || localStream) await stopBroadcast(true, "restart");
         stopViewer();
-        setStatus("Solicitando permisos...");
 
+        setStatus("Registrando transmisión...");
+        const startResp = await fetch(`/api/streams/${currentChannel}/start`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ streamer: currentUser })
+        });
+        if (!startResp.ok) {
+          const errJson = await startResp.json().catch(() => ({}));
+          throw new Error(errJson.detail || `No se pudo iniciar (${startResp.status})`);
+        }
+        startedOnBackend = true;
+
+        setStatus("Solicitando permisos...");
         if (mode === "camera") {
-          if (!navigator.mediaDevices.getUserMedia) {
-            throw new Error("Tu navegador no soporta getUserMedia (camara).");
-          }
           try {
             localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
           } catch (camErr) {
-            console.warn("Reintentando camara sin audio:", camErr);
             localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
           }
         } else {
           if (!navigator.mediaDevices.getDisplayMedia) {
-            throw new Error("Este navegador/dispositivo no soporta compartir pantalla.");
+            throw new Error("Este dispositivo/navegador no soporta compartir pantalla.");
           }
           try {
             localStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
           } catch (scrErr) {
             if (scrErr && scrErr.name === "NotAllowedError") throw scrErr;
-            console.warn("Reintentando pantalla sin audio:", scrErr);
             localStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
           }
         }
@@ -324,122 +1621,333 @@
         video.muted = true;
         video.srcObject = localStream;
         video.play().catch(() => {});
+        document.getElementById("offline-overlay").classList.add("hidden");
 
         pcPub = new RTCPeerConnection(RTC_CONFIG);
         pcPub.onconnectionstatechange = () => {
           if (!pcPub) return;
           if (pcPub.connectionState === "connected") {
-            setStatus("EN VIVO conectado en " + currentChannel);
+            setStatus("EN VIVO en " + currentChannel);
           } else if (pcPub.connectionState === "failed") {
-            setStatus("Error: fallo conexion WebRTC (ICE)", true);
-            reportClientError("pcPub.ice", new Error("connectionState failed"));
+            setStatus("Error: fallo conexión WebRTC (ICE)", true);
+            reportClientError("pcPub.ice", new Error("failed"));
           }
         };
         localStream.getTracks().forEach(track => pcPub.addTrack(track, localStream));
 
-        // Priorizar H.264 Constrained Baseline (42e01f) para maxima compatibilidad con celulares + HLS/YOLOv8
         try {
           if (RTCRtpSender.getCapabilities) {
             const videoCaps = RTCRtpSender.getCapabilities("video");
             if (videoCaps && videoCaps.codecs) {
-              const h264Baseline = videoCaps.codecs.filter(
-                c => c.mimeType.toLowerCase() === "video/h264" && (c.sdpFmtpLine || "").toLowerCase().includes("42e01f")
-              );
-              const h264Other = videoCaps.codecs.filter(
-                c => c.mimeType.toLowerCase() === "video/h264" && !(c.sdpFmtpLine || "").toLowerCase().includes("42e01f")
-              );
-              const otherCodecs = videoCaps.codecs.filter(c => c.mimeType.toLowerCase() !== "video/h264");
-              const ordered = [...h264Baseline, ...h264Other, ...otherCodecs];
-              if (h264Baseline.length > 0 || h264Other.length > 0) {
+              const h264Base = videoCaps.codecs.filter(c => c.mimeType.toLowerCase() === "video/h264" && (c.sdpFmtpLine || "").toLowerCase().includes("42e01f"));
+              const h264Rest = videoCaps.codecs.filter(c => c.mimeType.toLowerCase() === "video/h264" && !(c.sdpFmtpLine || "").toLowerCase().includes("42e01f"));
+              const others = videoCaps.codecs.filter(c => c.mimeType.toLowerCase() !== "video/h264");
+              if (h264Base.length || h264Rest.length) {
                 pcPub.getTransceivers().forEach(t => {
                   if (t.sender && t.sender.track && t.sender.track.kind === "video" && t.setCodecPreferences) {
-                    t.setCodecPreferences(ordered);
+                    t.setCodecPreferences([...h264Base, ...h264Rest, ...others]);
                   }
                 });
               }
             }
           }
-        } catch (codecErr) {
-          console.warn("No se pudo fijar preferencia H.264:", codecErr);
-        }
+        } catch {}
 
         const offer = await pcPub.createOffer();
         await pcPub.setLocalDescription(offer);
-
-        await new Promise(resolve => {
-          if (pcPub.iceGatheringState === "complete") return resolve();
-          const check = () => {
-            if (pcPub && pcPub.iceGatheringState === "complete") {
-              pcPub.removeEventListener("icegatheringstatechange", check);
-              resolve();
-            }
-          };
-          pcPub.addEventListener("icegatheringstatechange", check);
-          setTimeout(resolve, 1500);
-        });
+        await waitIceGathering(pcPub);
 
         setStatus("Conectando con MediaMTX...");
-        const whipUrl = `/webrtc/${currentChannel}/whip`;
-        const resp = await fetch(whipUrl, {
+        const whipResp = await fetch(`/webrtc/${currentChannel}/whip`, {
           method: "POST",
           headers: { "Content-Type": "application/sdp" },
           body: pcPub.localDescription.sdp
         });
-
-        if (!resp.ok) {
-          const errBody = await resp.text().catch(() => "");
-          throw new Error(`MediaMTX rechazo (${resp.status}) ${errBody}`.trim());
+        if (!whipResp.ok) {
+          const errTxt = await whipResp.text().catch(() => "");
+          throw new Error(`MediaMTX rechazó (${whipResp.status}) ${errTxt}`.trim());
         }
-        whipSessionUrl = resp.headers.get("Location");
-        const answerSdp = await resp.text();
+
+        whipSessionUrl = whipResp.headers.get("Location");
+        const answerSdp = await whipResp.text();
         await pcPub.setRemoteDescription({ type: "answer", sdp: answerSdp });
 
         document.getElementById("btn-cam").style.display = "none";
         document.getElementById("btn-screen").style.display = "none";
-        document.getElementById("btn-stop").style.display = "block";
-        document.getElementById("channel-title").innerText = "EN VIVO (Transmitiendo): " + currentChannel;
+        document.getElementById("btn-stop").style.display = "inline-flex";
         setStatus("Transmitiendo en " + currentChannel + "...");
 
         const vTrack = localStream.getVideoTracks()[0];
-        if (vTrack) vTrack.onended = () => stopBroadcast();
+        if (vTrack) vTrack.onended = () => stopBroadcast(false, "track_ended");
       } catch (err) {
         console.error(err);
-        const detail = reportClientError("startBroadcast(" + mode + ")", err);
-        setStatus("Error: " + (err && err.message ? err.message : detail), true);
-        await stopBroadcast(true);
+        reportClientError("startBroadcast(" + mode + ")", err);
+        setStatus("Error: " + (err && err.message ? err.message : String(err)), true);
+        await stopBroadcast(true, "start_failed", startedOnBackend);
       }
     }
 
-    async function stopBroadcast(keepStatus = false) {
-      const prevSession = whipSessionUrl;
+    async function stopBroadcast(keepStatus = false, reason = "manual_stop", notifyBackend = true) {
+      const prevWhip = whipSessionUrl;
       whipSessionUrl = null;
       if (pcPub) { pcPub.close(); pcPub = null; }
       if (localStream) {
         localStream.getTracks().forEach(t => t.stop());
         localStream = null;
       }
-      if (prevSession) {
-        await fetch(prevSession, { method: "DELETE" }).catch(() => {});
+      if (prevWhip) {
+        await fetch(prevWhip, { method: "DELETE" }).catch(() => {});
       }
-      document.getElementById("btn-cam").style.display = "block";
-      document.getElementById("btn-screen").style.display = "block";
+      if (notifyBackend) {
+        await fetch(`/api/streams/${currentChannel}/stop`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ streamer: currentUser, reason })
+        }).catch(() => {});
+      }
+      document.getElementById("video").srcObject = null;
+      document.getElementById("btn-cam").style.display = "inline-flex";
+      document.getElementById("btn-screen").style.display = "inline-flex";
       document.getElementById("btn-stop").style.display = "none";
-      document.getElementById("channel-title").innerText = "Viendo: " + currentChannel;
       if (!keepStatus) setStatus("Modo: Espectador");
-      loadVideo(currentChannel);
     }
 
-    function sendMsg(e) {
-      e.preventDefault();
-      const input = document.getElementById("chat-input");
-      if (input.value.trim() && ws) {
-        ws.send(input.value.trim());
-        input.value = "";
+    /* ================= PANEL VISUAL DE METRICAS (SPARK YARN) ================= */
+    function openMetrics() {
+      document.getElementById("metrics-modal").classList.remove("hidden");
+      loadMetrics();
+    }
+
+    function closeMetrics() {
+      document.getElementById("metrics-modal").classList.add("hidden");
+      if (metricsPollTimer) { clearTimeout(metricsPollTimer); metricsPollTimer = null; }
+    }
+
+    async function triggerRecalculate() {
+      const btn = document.getElementById("btn-recalc");
+      const banner = document.getElementById("metrics-banner");
+      btn.disabled = true;
+      btn.innerText = "Calculando en YARN...";
+      banner.style.display = "block";
+      banner.innerText = "Enviando job Spark Batch a los nodos Core (YARN)...";
+
+      try {
+        const resp = await fetch("/api/metrics/recalculate", { method: "POST" });
+        const json = await resp.json().catch(() => ({}));
+        if (resp.status === 409) {
+          banner.innerText = json.detail || "Ya hay un cálculo en ejecución en YARN. Esperando actualización...";
+        } else if (!resp.ok) {
+          banner.innerText = "Error lanzando Spark: " + (json.detail || resp.status);
+          btn.disabled = false;
+          btn.innerText = "Recalcular ahora";
+          return;
+        } else {
+          banner.innerText = json.message || "Spark Batch ejecutándose sobre YARN...";
+        }
+        pollMetricsUntilDone();
+      } catch (err) {
+        banner.innerText = "Error de red al solicitar recálculo: " + err.message;
+        btn.disabled = false;
+        btn.innerText = "Recalcular ahora";
       }
     }
 
-    loadVideo(currentChannel);
-    connectChat(currentChannel);
+    function pollMetricsUntilDone() {
+      if (metricsPollTimer) clearTimeout(metricsPollTimer);
+      metricsPollTimer = setTimeout(() => loadMetrics(true), 3000);
+    }
+
+    async function loadMetrics(fromPoll = false) {
+      const btn = document.getElementById("btn-recalc");
+      const banner = document.getElementById("metrics-banner");
+      const updatedEl = document.getElementById("metrics-updated");
+
+      try {
+        const resp = await fetch(`/api/metrics?t=${Date.now()}`, { cache: "no-store" });
+        const payload = await resp.json();
+
+        if (payload.is_running) {
+          btn.disabled = true;
+          btn.innerText = "Calculando en YARN...";
+          banner.style.display = "block";
+          banner.innerText = "Spark Batch está calculando métricas en los nodos Core (YARN). Se actualizará automáticamente...";
+          pollMetricsUntilDone();
+        } else {
+          btn.disabled = false;
+          btn.innerText = "Recalcular ahora";
+          if (payload.last_error) {
+            banner.style.display = "block";
+            banner.innerText = "Último aviso de Spark: " + payload.last_error;
+          } else if (fromPoll) {
+            banner.style.display = "block";
+            banner.innerText = "Métricas actualizadas desde HDFS (Spark YARN).";
+          } else {
+            banner.style.display = "none";
+          }
+        }
+
+        if (!payload.ready || !payload.data) {
+          updatedEl.innerText = "Última actualización: Sin datos aún";
+          document.getElementById("kpi-grid").innerHTML = `<div class="empty-msg">${payload.message || "Esperando primer cálculo batch..."}</div>`;
+          return;
+        }
+
+        renderMetrics(payload.data);
+      } catch (err) {
+        banner.style.display = "block";
+        banner.innerText = "Error cargando métricas: " + err.message;
+      }
+    }
+
+    function renderTable(containerId, headers, rows) {
+      const el = document.getElementById(containerId);
+      if (!rows || rows.length === 0) {
+        el.innerHTML = '<div class="empty-msg">Sin registros todavía en HDFS.</div>';
+        return;
+      }
+      const tbl = document.createElement("table");
+      tbl.className = "m-table";
+      const thead = document.createElement("thead");
+      const trH = document.createElement("tr");
+      headers.forEach(h => {
+        const th = document.createElement("th");
+        th.textContent = h;
+        trH.appendChild(th);
+      });
+      thead.appendChild(trH);
+      tbl.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+      rows.forEach(r => {
+        const tr = document.createElement("tr");
+        r.forEach(cell => {
+          const td = document.createElement("td");
+          td.textContent = cell === null || cell === undefined ? "-" : String(cell);
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      tbl.appendChild(tbody);
+      el.innerHTML = "";
+      el.appendChild(tbl);
+    }
+
+    function renderMetrics(data) {
+      const updated = data.generated_at ? new Date(data.generated_at).toLocaleString() : "--";
+      document.getElementById("metrics-updated").innerText = `Última actualización: ${updated} · ${data.engine || "Spark YARN"}`;
+
+      const s = data.summary || {};
+      const kpis = [
+        ["Sesiones Totales", s.total_sessions || 0, false],
+        ["Visitas (Joins)", s.total_viewer_joins || 0, false],
+        ["Chat Limpio", s.total_chat_clean || 0, false],
+        ["Chat Bloqueado", s.total_chat_malicious || 0, true],
+        ["Alertas Violencia", s.total_video_alerts || 0, true]
+      ];
+      document.getElementById("kpi-grid").innerHTML = kpis.map(
+        ([k, v, isDanger]) => `<div class="kpi-box${isDanger ? " danger" : ""}"><div class="kpi-lbl">${k}</div><div class="kpi-val">${v}</div></div>`
+      ).join("");
+
+      const streamers = data.streamers || [];
+      const channels = data.channels_ranking || [];
+      const toxic = data.toxic_users || [];
+      const alerts = data.video_alerts_recent || [];
+
+      renderTable(
+        "tbl-streamers",
+        ["Streamer", "Sesiones", "Tiempo Total (min)", "Prom. Viewers", "Pico Viewers", "Cortes Peligro"],
+        streamers.map(x => [
+          "@" + x.streamer,
+          x.total_sessions,
+          x.total_minutes,
+          x.avg_viewers_per_stream,
+          x.peak_viewers,
+          x.forced_stops
+        ])
+      );
+
+      renderTable(
+        "tbl-channels",
+        ["Canal", "Visitas Totales", "Viewers Únicos", "Chat OK", "Chat Bloqueado", "Alertas Violencia"],
+        channels.map(x => [
+          x.channel,
+          x.total_joins,
+          x.unique_viewers,
+          x.chat_clean,
+          x.chat_blocked,
+          x.video_alerts
+        ])
+      );
+
+      renderTable(
+        "tbl-toxic",
+        ["Usuario", "Mensajes Bloqueados", "Último Motivo"],
+        toxic.map(x => ["@" + x.user, x.blocked_count, x.last_reason || "-"])
+      );
+
+      renderTable(
+        "tbl-alerts",
+        ["Canal", "Streamer", "Categoría", "Motivo", "Confianza"],
+        alerts.map(x => [
+          x.channel,
+          "@" + (x.streamer || "-"),
+          x.category || "-",
+          x.reason || "-",
+          x.confidence !== undefined ? `${Math.round(x.confidence * 100)}%` : "-"
+        ])
+      );
+
+      if (window.Chart) {
+        if (chartChannels) chartChannels.destroy();
+        chartChannels = new Chart(document.getElementById("chart-channels"), {
+          type: "bar",
+          data: {
+            labels: channels.map(c => c.channel),
+            datasets: [
+              { label: "Visitas", data: channels.map(c => c.total_joins), backgroundColor: "#00e5ff", borderRadius: 4 },
+              { label: "Alertas Violencia", data: channels.map(c => c.video_alerts), backgroundColor: "#ff3355", borderRadius: 4 }
+            ]
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { labels: { color: "#9ba3ab" } } },
+            scales: {
+              x: { ticks: { color: "#9ba3ab" }, grid: { color: "#24292e" } },
+              y: { beginAtZero: true, ticks: { color: "#9ba3ab" }, grid: { color: "#24292e" } }
+            }
+          }
+        });
+
+        if (chartStreamers) chartStreamers.destroy();
+        chartStreamers = new Chart(document.getElementById("chart-streamers"), {
+          type: "bar",
+          data: {
+            labels: streamers.map(u => "@" + u.streamer),
+            datasets: [
+              { label: "Minutos Transmitidos", data: streamers.map(u => u.total_minutes), backgroundColor: "#06b6d4", borderRadius: 4 }
+            ]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            plugins: { legend: { labels: { color: "#9ba3ab" } } },
+            scales: {
+              x: { beginAtZero: true, ticks: { color: "#9ba3ab" }, grid: { color: "#24292e" } },
+              y: { ticks: { color: "#9ba3ab" }, grid: { color: "#24292e" } }
+            }
+          }
+        });
+      }
+    }
+
+    /* ================= ARRANQUE ================= */
+    const savedNick = sessionStorage.getItem("kick_nickname");
+    if (savedNick && savedNick.trim().length >= 2) {
+      currentUser = savedNick.trim();
+      setUserUI(currentUser);
+      document.getElementById("nick-modal").classList.add("hidden");
+      initSession();
+    }
   </script>
 </body>
 </html>
