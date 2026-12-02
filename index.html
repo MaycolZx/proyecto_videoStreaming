@@ -253,8 +253,8 @@
     }
     .ch-avatar {
       position: relative;
-      width: 32px;
-      height: 32px;
+      width: 36px;
+      height: 36px;
       flex-shrink: 0;
       border-radius: 50%;
       background: var(--bg-hover);
@@ -266,24 +266,38 @@
       display: grid;
       place-items: center;
     }
+    .ch-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+      filter: grayscale(45%) brightness(0.75);
+      transition: filter 0.15s;
+    }
     .canal-btn.is-live .ch-avatar {
       border-color: var(--cyan);
       color: var(--cyan);
       background: var(--cyan-dim);
     }
+    .canal-btn.is-live .ch-avatar img,
+    .canal-btn:hover .ch-avatar img {
+      filter: none;
+    }
     .ch-rank-tag {
       position: absolute;
-      bottom: -3px;
-      right: -3px;
+      bottom: -4px;
+      right: -4px;
       background: var(--bg-stage);
       border: 1px solid var(--border-strong);
       color: var(--text-secondary);
       font-family: var(--font-mono);
       font-size: 9px;
       font-weight: 700;
-      padding: 0 3px;
+      padding: 0 4px;
       border-radius: 3px;
-      line-height: 1.3;
+      line-height: 1.35;
+      z-index: 2;
     }
     .canal-btn.is-live .ch-rank-tag {
       border-color: var(--cyan-border);
@@ -536,6 +550,13 @@
       display: grid;
       place-items: center;
       text-transform: uppercase;
+      overflow: hidden;
+    }
+    .streamer-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
     .streamer-avatar.live {
       border-color: var(--cyan);
@@ -1043,7 +1064,6 @@
     <div class="brand">
       <div class="brand-mark">K</div>
       <div class="brand-word"><span class="accent">KICK</span><span>PERU</span></div>
-      <span class="brand-tag">LIVE V2</span>
     </div>
 
     <div class="topbar-right">
@@ -1067,7 +1087,6 @@
     <aside id="sidebar">
       <div class="side-head">
         <span class="side-title">Top Canales</span>
-        <span class="flink-pill">FLINK 1M</span>
       </div>
       <div id="channels-list"></div>
 
@@ -1149,6 +1168,35 @@
     const WS_PROTO = window.location.protocol === "https:" ? "wss:" : "ws:";
     const RTC_CONFIG = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
     const CHAT_COLORS = ["#00e5ff", "#38bdf8", "#2dd4bf", "#4ade80", "#fbbf24", "#fb7185", "#a78bfa", "#22d3ee"];
+
+    // Iconos distintivos de videojuegos (Steam CDN) para cada canal
+    const CHANNEL_THEMES = {
+      canal1:  { game: "Dota 2",          icon: "https://cdn.cloudflare.steamstatic.com/steam/apps/570/header.jpg" },
+      canal2:  { game: "Counter-Strike 2",icon: "https://cdn.cloudflare.steamstatic.com/steam/apps/730/header.jpg" },
+      canal3:  { game: "GTA V",           icon: "https://cdn.cloudflare.steamstatic.com/steam/apps/271590/header.jpg" },
+      canal4:  { game: "Left 4 Dead 2",   icon: "https://cdn.cloudflare.steamstatic.com/steam/apps/550/header.jpg" },
+      canal5:  { game: "PUBG",            icon: "https://cdn.cloudflare.steamstatic.com/steam/apps/578080/header.jpg" },
+      canal6:  { game: "Apex Legends",    icon: "https://cdn.cloudflare.steamstatic.com/steam/apps/1172470/header.jpg" },
+      canal7:  { game: "Rust",            icon: "https://cdn.cloudflare.steamstatic.com/steam/apps/252490/header.jpg" },
+      canal8:  { game: "Elden Ring",      icon: "https://cdn.cloudflare.steamstatic.com/steam/apps/1245620/header.jpg" },
+      canal9:  { game: "Cyberpunk 2077",  icon: "https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/header.jpg" },
+      canal10: { game: "Hollow Knight",   icon: "https://cdn.cloudflare.steamstatic.com/steam/apps/367520/header.jpg" }
+    };
+
+    function getChannelTheme(ch) {
+      return CHANNEL_THEMES[ch] || { game: "Gaming", icon: "" };
+    }
+
+    function createAvatarImg(ch, fallbackText) {
+      const theme = getChannelTheme(ch);
+      if (!theme.icon) return document.createTextNode(fallbackText);
+      const img = document.createElement("img");
+      img.src = theme.icon;
+      img.alt = theme.game;
+      img.loading = "lazy";
+      img.onerror = () => { img.replaceWith(document.createTextNode(fallbackText)); };
+      return img;
+    }
 
     let currentUser = "";
     let currentChannel = "canal1";
@@ -1268,13 +1316,15 @@
       list.innerHTML = "";
 
       channels.forEach(item => {
+        const theme = getChannelTheme(item.channel);
         const btn = document.createElement("button");
         btn.className = "canal-btn" + (item.is_live ? " is-live" : "") + (item.channel === currentChannel ? " active" : "");
+        btn.title = `${item.channel.toUpperCase()} · ${theme.game}`;
         btn.onclick = () => selectChannel(item.channel);
 
         const avatar = document.createElement("div");
         avatar.className = "ch-avatar";
-        avatar.textContent = channelShortCode(item.channel);
+        avatar.appendChild(createAvatarImg(item.channel, channelShortCode(item.channel)));
         const rankTag = document.createElement("span");
         rankTag.className = "ch-rank-tag";
         rankTag.textContent = "#" + item.rank;
@@ -1287,7 +1337,7 @@
         name.textContent = item.channel.toUpperCase();
         const sub = document.createElement("div");
         sub.className = "ch-sub";
-        sub.textContent = item.is_live ? `@${item.streamer}` : "Offline";
+        sub.textContent = item.is_live ? `@${item.streamer} · ${theme.game}` : theme.game;
         info.appendChild(name);
         info.appendChild(sub);
 
@@ -1335,11 +1385,13 @@
       const chatSend = document.getElementById("chat-send");
       const lockPill = document.getElementById("chat-lock-pill");
 
+      const curTheme = getChannelTheme(cur.channel);
       if (cur.is_live) {
         const isMe = cur.streamer === currentUser && !!localStream;
-        titleEl.innerText = isMe ? `${cur.channel.toUpperCase()} — Transmitiendo en vivo` : `${cur.channel.toUpperCase()} en vivo`;
+        titleEl.innerText = isMe ? `${cur.channel.toUpperCase()} — Transmitiendo en vivo` : `${cur.channel.toUpperCase()} · ${curTheme.game}`;
         handleEl.innerText = `@${cur.streamer}`;
-        avatarEl.innerText = (cur.streamer || cur.channel).slice(0, 2).toUpperCase();
+        avatarEl.innerHTML = "";
+        avatarEl.appendChild(createAvatarImg(cur.channel, (cur.streamer || cur.channel).slice(0, 2).toUpperCase()));
         avatarEl.classList.add("live");
         dot.classList.add("on");
         liveTag.classList.add("on");
@@ -1356,9 +1408,10 @@
           loadVideo(currentChannel);
         }
       } else {
-        titleEl.innerText = `${cur.channel.toUpperCase()}`;
+        titleEl.innerText = `${cur.channel.toUpperCase()} · ${curTheme.game}`;
         handleEl.innerText = "Canal fuera de línea";
-        avatarEl.innerText = channelShortCode(cur.channel);
+        avatarEl.innerHTML = "";
+        avatarEl.appendChild(createAvatarImg(cur.channel, channelShortCode(cur.channel)));
         avatarEl.classList.remove("live");
         dot.classList.remove("on");
         liveTag.classList.remove("on");
