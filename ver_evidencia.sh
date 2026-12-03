@@ -1,5 +1,4 @@
 #!/bin/bash
-# Script de evidencias tecnicas para Kick-Peru V2 (AWS EMR: YARN, HDFS, Spark, Flink, Kafka, IA, MediaMTX)
 
 BASE_DIR="${KICK_DIR:-$HOME/kick-peru}"
 if [ -d "$BASE_DIR/kafka_2.13-3.8.0/bin" ]; then

@@ -17,7 +17,6 @@ MEDIAMTX_HLS_BASE = os.environ.get("MEDIAMTX_HLS_BASE", "http://127.0.0.1:8888")
 INTERVAL_SECONDS = float(os.environ.get("FRAME_INTERVAL_SECONDS", "3"))
 CAPTURE_TIMEOUT_SECONDS = float(os.environ.get("CAPTURE_TIMEOUT_SECONDS", "4.5"))
 
-# Subproceso aislado para evitar que OpenCV/FFmpeg bloquee el productor principal si un canal se cuelga
 CAPTURE_HELPER = r"""
 import base64, os, sys, cv2
 os.environ["OPENCV_FFMPEG_CAPTURE_OPTIONS"] = "rtsp_transport;tcp|stimeout;2500000|rw_timeout;2500000"
@@ -43,13 +42,10 @@ for url in urls:
 sys.exit(1)
 """
 
-
 def utc_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
-
 def get_live_streams() -> list:
-    """Consulta a app.py que canales estan EN VIVO para evitar sondear canales offline."""
     try:
         resp = httpx.get(f"{APP_API_BASE}/api/streams", timeout=3.0)
         if resp.status_code == 200:
@@ -59,9 +55,7 @@ def get_live_streams() -> list:
         print(f"[Frame Producer][WARN] No se pudo consultar /api/streams: {exc}", flush=True)
     return []
 
-
 def capture_frame_safe(channel: str):
-    """Captura 1 frame via RTSP (soporta H.264, VP8, VP9, WebRTC y RTMP) con fallback HLS y timeout duro."""
     rtsp_url = f"{MEDIAMTX_RTSP_BASE}/live/{channel}"
     hls_url = f"{MEDIAMTX_HLS_BASE}/live/{channel}/index.m3u8"
     try:
@@ -78,7 +72,6 @@ def capture_frame_safe(channel: str):
     except Exception as exc:
         print(f"[Frame Producer][ERR] canal={channel} err={exc}", flush=True)
     return None
-
 
 def main() -> None:
     producer = KafkaProducer(
@@ -123,7 +116,6 @@ def main() -> None:
             elapsed = time.time() - t0
             sleep_time = max(0.5, INTERVAL_SECONDS - elapsed)
             time.sleep(sleep_time)
-
 
 if __name__ == "__main__":
     main()

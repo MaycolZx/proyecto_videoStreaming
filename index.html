@@ -51,7 +51,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Scrollbars sobrios */
     * {
       scrollbar-width: thin;
       scrollbar-color: #2c333a transparent;
@@ -61,7 +60,6 @@
     *::-webkit-scrollbar-thumb { background: #2c333a; border-radius: 3px; }
     *::-webkit-scrollbar-thumb:hover { background: #3e4750; }
 
-    /* ================= TOP NAVBAR (Estilo Kick) ================= */
     #topbar {
       height: 54px;
       flex-shrink: 0;
@@ -179,7 +177,6 @@
     }
     #user-pill button:hover { color: var(--text-primary); border-color: var(--text-muted); }
 
-    /* ================= WORKSPACE 3 COLUMNAS ================= */
     #workspace {
       flex: 1;
       min-height: 0;
@@ -187,7 +184,6 @@
       overflow: hidden;
     }
 
-    /* ================= SIDEBAR IZQUIERDO ================= */
     #sidebar {
       width: 252px;
       flex-shrink: 0;
@@ -365,7 +361,6 @@
       border-radius: 3px;
     }
 
-    /* Dock de Emision en Sidebar */
     .broadcast-box {
       padding: 12px;
       border-top: 1px solid var(--border);
@@ -425,7 +420,6 @@
       word-break: break-word;
     }
 
-    /* ================= STAGE PRINCIPAL (VIDEO + INFO BAR) ================= */
     #main {
       flex: 1;
       min-width: 0;
@@ -522,7 +516,6 @@
     }
     .player-live-tag.on { display: inline-flex; }
 
-    /* Barra inferior del Streamer (exacto estilo Kick) */
     .stream-footer {
       padding: 14px 18px;
       display: flex;
@@ -644,7 +637,6 @@
     }
     #play-btn:hover { background: var(--cyan-hover); }
 
-    /* ================= CHAT DERECHO (Estilo Kick) ================= */
     #chat-panel {
       width: 340px;
       flex-shrink: 0;
@@ -767,7 +759,6 @@
       cursor: not-allowed;
     }
 
-    /* ================= MODALES (NICKNAME + METRICAS) ================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -832,7 +823,6 @@
     }
     .modal-btn:hover { background: var(--cyan-hover); }
 
-    /* Dashboard de Metricas */
     .metrics-card {
       background: var(--bg-stage);
       border: 1px solid var(--border-strong);
@@ -972,7 +962,6 @@
     table.m-table tbody tr:hover { background: var(--bg-elevated); }
     .empty-msg { color: var(--text-muted); font-size: 13px; padding: 6px 0; }
 
-    /* ================= RESPONSIVE MOVIL ================= */
     @media (max-width: 960px) {
       body { height: auto; min-height: 100vh; overflow: auto; }
       #topbar { padding: 0 10px; }
@@ -1000,7 +989,6 @@
 </head>
 <body>
 
-  <!-- MODAL OBLIGATORIO DE IDENTIDAD -->
   <div id="nick-modal" class="modal-backdrop">
     <div class="modal-card">
       <h2>Entrar a <span>KICK-PERU</span></h2>
@@ -1013,7 +1001,6 @@
     </div>
   </div>
 
-  <!-- MODAL DASHBOARD METRICAS SPARK BATCH -->
   <div id="metrics-modal" class="modal-backdrop hidden">
     <div class="metrics-card">
       <div class="metrics-head">
@@ -1059,7 +1046,6 @@
     </div>
   </div>
 
-  <!-- TOP NAVBAR -->
   <header id="topbar">
     <div class="brand">
       <div class="brand-mark">K</div>
@@ -1081,9 +1067,7 @@
     </div>
   </header>
 
-  <!-- WORKSPACE PRINCIPAL -->
   <div id="workspace">
-    <!-- SIDEBAR IZQUIERDO -->
     <aside id="sidebar">
       <div class="side-head">
         <span class="side-title">Top Canales</span>
@@ -1114,7 +1098,6 @@
       </div>
     </aside>
 
-    <!-- STAGE DE VIDEO -->
     <main id="main">
       <div id="alert-box"></div>
       <div class="player-stage">
@@ -1150,7 +1133,6 @@
       </div>
     </main>
 
-    <!-- PANEL DE CHAT DERECHO -->
     <section id="chat-panel">
       <div id="chat-header">
         <span>Chat del directo</span>
@@ -1169,7 +1151,6 @@
     const RTC_CONFIG = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
     const CHAT_COLORS = ["#00e5ff", "#38bdf8", "#2dd4bf", "#4ade80", "#fbbf24", "#fb7185", "#a78bfa", "#22d3ee"];
 
-    // Iconos distintivos de videojuegos (Steam CDN) para cada canal
     const CHANNEL_THEMES = {
       canal1:  { game: "Dota 2",          icon: "https://cdn.cloudflare.steamstatic.com/steam/apps/570/header.jpg" },
       canal2:  { game: "Counter-Strike 2",icon: "https://cdn.cloudflare.steamstatic.com/steam/apps/730/header.jpg" },
@@ -1255,7 +1236,6 @@
       return detail;
     }
 
-    /* ================= IDENTIDAD OBLIGATORIA ================= */
     function setUserUI(nick) {
       document.getElementById("user-label").innerText = "@" + nick;
       document.getElementById("user-avatar").innerText = nick.slice(0, 1).toUpperCase();
@@ -1301,7 +1281,6 @@
         .catch(() => {});
     }
 
-    /* ================= TOP CANALES DINAMICO ================= */
     function getChannelInfo(ch) {
       return channelsSnapshot.find(x => x.channel === ch) || {
         channel: ch, is_live: false, streamer: null, viewers: 0, joins_1m: 0, unique_viewers_1m: 0, rank: 0
@@ -1445,7 +1424,6 @@
       applyChannelsSnapshot(channelsSnapshot);
     }
 
-    /* ================= VISUALIZACION WEBRTC (WHEP) ================= */
     function forcePlay() {
       const video = document.getElementById("video");
       video.muted = true;
@@ -1559,7 +1537,6 @@
       });
     }
 
-    /* ================= CHAT + WEBSOCKETS ================= */
     function appendChatLine(htmlClass, author, text) {
       const div = document.createElement("div");
       div.className = "msg " + htmlClass;
@@ -1624,7 +1601,6 @@
       }
     }
 
-    /* ================= TRANSMISION (WHIP + LIFECYCLE) ================= */
     async function startBroadcast(mode) {
       if (!currentUser) return;
       let startedOnBackend = false;
@@ -1765,7 +1741,6 @@
       if (!keepStatus) setStatus("Modo: Espectador");
     }
 
-    /* ================= PANEL VISUAL DE METRICAS (SPARK YARN) ================= */
     function openMetrics() {
       document.getElementById("metrics-modal").classList.remove("hidden");
       loadMetrics();
@@ -1993,7 +1968,6 @@
       }
     }
 
-    /* ================= ARRANQUE ================= */
     const savedNick = sessionStorage.getItem("kick_nickname");
     if (savedNick && savedNick.trim().length >= 2) {
       currentUser = savedNick.trim();

@@ -16,7 +16,6 @@ from kafka import KafkaConsumer, KafkaProducer
 app = FastAPI(title="Kick-Peru V2")
 
 KAFKA_BROKER = os.environ.get("KAFKA_BROKER", "localhost:9092")
-# MediaMTX HTTP WHIP/WHEP escucha internamente en 127.0.0.1:8891 (UDP/TCP :8889 reservados a WebRTC ICE)
 MEDIAMTX_WEBRTC = os.environ.get("MEDIAMTX_WEBRTC", "http://127.0.0.1:8891")
 MEDIAMTX_API = os.environ.get("MEDIAMTX_API", "http://127.0.0.1:9997")
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -31,10 +30,8 @@ producer = KafkaProducer(
     value_serializer=lambda v: json.dumps(v, ensure_ascii=False).encode("utf-8"),
 )
 
-# WebSockets conectados por canal: {"canal1": {ws: {"user": str, "is_viewer": bool}}}
 rooms = {ch: {} for ch in CHANNELS}
 
-# Estado en vivo por canal
 channels_state = {
     ch: {
         "channel": ch,
@@ -49,7 +46,6 @@ channels_state = {
     for ch in CHANNELS
 }
 
-# Ultimo ranking emitido por Apache Flink (topico trending-top)
 flink_trending = {
     ch: {
         "joins_1m": 0,
@@ -69,10 +65,8 @@ recalc_status = {
     "last_error": None,
 }
 
-
 def utc_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
-
 
 def send_kafka(topic: str, payload: dict) -> None:
     try:
@@ -80,13 +74,10 @@ def send_kafka(topic: str, payload: dict) -> None:
     except Exception as exc:
         print(f"[APP][KAFKA-ERR] topic={topic} err={exc}", flush=True)
 
-
 def get_live_viewer_count(channel: str) -> int:
-    """Solo contabiliza espectadores cuando el canal tiene una transmision en vivo activa."""
     if not channels_state[channel]["is_live"]:
         return 0
     return sum(1 for meta in rooms[channel].values() if meta.get("is_viewer"))
-
 
 def build_channels_snapshot() -> list:
     now = time.time()
@@ -95,7 +86,6 @@ def build_channels_snapshot() -> list:
         st = channels_state[ch]
         tr = flink_trending[ch]
         live_viewers = get_live_viewer_count(ch)
-        # Ventana activa reciente de Flink (ultimos 90s para no mantener rankings viejos)
         flink_fresh = (now - tr["updated_ts"]) <= 90 if tr["updated_ts"] else False
         joins_1m = tr["joins_1m"] if flink_fresh else 0
         unique_1m = tr["unique_viewers_1m"] if flink_fresh else 0
@@ -113,7 +103,6 @@ def build_channels_snapshot() -> list:
             "last_cutoff_reason": st["last_cutoff_reason"],
         })
 
-    # Orden dinamico: 1) EN VIVO primero, 2) Viewers actuales (desc), 3) Top Flink 1m (desc), 4) orden numerico
     items.sort(
         key=lambda x: (
             0 if x["is_live"] else 1,
@@ -127,7 +116,6 @@ def build_channels_snapshot() -> list:
         item["rank"] = idx
     return items
 
-
 async def broadcast_room(channel: str, payload: dict) -> None:
     if channel not in rooms:
         return
@@ -140,11 +128,9 @@ async def broadcast_room(channel: str, payload: dict) -> None:
     for ws in dead:
         await cleanup_socket(channel, ws)
 
-
 async def broadcast_all(payload: dict) -> None:
     for ch in CHANNELS:
         await broadcast_room(ch, payload)
-
 
 async def broadcast_channels_update() -> None:
     await broadcast_all({
@@ -153,13 +139,10 @@ async def broadcast_channels_update() -> None:
         "ts": time.time(),
     })
 
-
 async def kick_mediamtx_channel(channel: str) -> None:
-    """Desconecta activamente la sesion publicadora (WebRTC o RTMP) en MediaMTX API v3."""
     path_name = f"live/{channel}"
     try:
         async with httpx.AsyncClient(timeout=4.0) as client:
-            # 1. Revisar sesiones WebRTC activas (WHIP)
             r = await client.get(f"{MEDIAMTX_API}/v3/webrtcsessions/list")
             if r.status_code == 200:
                 for item in r.json().get("items", []):
@@ -169,7 +152,6 @@ async def kick_mediamtx_channel(channel: str) -> None:
                             await client.post(f"{MEDIAMTX_API}/v3/webrtcsessions/kick/{sid}")
                             print(f"[MediaMTX] WebRTC publisher kicked: {path_name} ({sid})", flush=True)
 
-            # 2. Revisar conexiones RTMP activas (OBS Studio)
             r2 = await client.get(f"{MEDIAMTX_API}/v3/rtmpconns/list")
             if r2.status_code == 200:
                 for item in r2.json().get("items", []):
@@ -180,7 +162,6 @@ async def kick_mediamtx_channel(channel: str) -> None:
                             print(f"[MediaMTX] RTMP publisher kicked: {path_name} ({cid})", flush=True)
     except Exception as exc:
         print(f"[MediaMTX][WARN] No se pudo desconectar {path_name} por API: {exc}", flush=True)
-
 
 async def start_stream_session(channel: str, streamer: str) -> dict:
     st = channels_state[channel]
@@ -199,7 +180,6 @@ async def start_stream_session(channel: str, streamer: str) -> dict:
             detail=f"{channel} ya tiene una transmision activa por {st['streamer']}.",
         )
 
-    # Si ya estaba live con el mismo streamer, reutilizar sesion
     if st["is_live"] and st["streamer"] == streamer:
         return dict(st)
 
@@ -223,7 +203,6 @@ async def start_stream_session(channel: str, streamer: str) -> dict:
         "iso_time": utc_iso(),
     })
 
-    # Activar conteo de espectadores para quienes ya estaban esperando en este canal
     for ws, meta in list(rooms[channel].items()):
         if meta["user"] != streamer and not meta["is_viewer"]:
             meta["is_viewer"] = True
@@ -240,7 +219,6 @@ async def start_stream_session(channel: str, streamer: str) -> dict:
     print(f"[STREAM START] canal={channel} streamer={streamer} session={session_id}", flush=True)
     return dict(st)
 
-
 async def end_stream_session(channel: str, reason: str = "manual_stop", forced: bool = False) -> None:
     st = channels_state[channel]
     if not st["is_live"]:
@@ -252,7 +230,6 @@ async def end_stream_session(channel: str, reason: str = "manual_stop", forced: 
     started_at = st["started_at"] or now
     duration_sec = round(max(0.0, now - started_at), 2)
 
-    # Emitir viewer_leave para todos los espectadores activos de esa sesion
     for ws, meta in list(rooms[channel].items()):
         if meta.get("is_viewer"):
             meta["is_viewer"] = False
@@ -293,7 +270,6 @@ async def end_stream_session(channel: str, reason: str = "manual_stop", forced: 
         flush=True,
     )
 
-
 async def handle_danger_alert(alert_data: dict) -> None:
     channel = alert_data.get("channel", "canal1")
     if channel not in channels_state:
@@ -301,7 +277,6 @@ async def handle_danger_alert(alert_data: dict) -> None:
     reason = alert_data.get("reason", "Contenido peligroso o violento detectado")
     streamer = alert_data.get("streamer") or channels_state[channel].get("streamer") or "desconocido"
 
-    # 1. Enviar senal force_stop al navegador del streamer + alerta a todos los espectadores del canal
     await broadcast_room(channel, {
         "event_type": "force_stop",
         "channel": channel,
@@ -312,12 +287,9 @@ async def handle_danger_alert(alert_data: dict) -> None:
         "ts": time.time(),
     })
 
-    # 2. Cortar la sesion directamente en MediaMTX (WebRTC/RTMP)
     await kick_mediamtx_channel(channel)
 
-    # 3. Marcar canal offline, registrar stream_forced_stop y cerrar viewers activos
     await end_stream_session(channel, reason=reason, forced=True)
-
 
 async def cleanup_socket(channel: str, ws: WebSocket) -> None:
     if channel not in rooms or ws not in rooms[channel]:
@@ -338,7 +310,6 @@ async def cleanup_socket(channel: str, ws: WebSocket) -> None:
             "iso_time": utc_iso(),
         })
 
-    # Si el streamer cerro la pestana/navegador sin pulsar Detener, cerrar el directo
     if st["is_live"] and st["streamer"] == user:
         still_connected = any(m["user"] == user for m in rooms[channel].values())
         if not still_connected:
@@ -347,7 +318,6 @@ async def cleanup_socket(channel: str, ws: WebSocket) -> None:
             return
 
     await broadcast_channels_update()
-
 
 def kafka_listener() -> None:
     consumer = KafkaConsumer(
@@ -385,7 +355,6 @@ def kafka_listener() -> None:
                 }
                 asyncio.run_coroutine_threadsafe(broadcast_channels_update(), main_loop)
 
-
 def is_batch_locked() -> bool:
     if recalc_status["running"]:
         return True
@@ -399,7 +368,6 @@ def is_batch_locked() -> bool:
                 return True
     except Exception:
         return False
-
 
 def run_batch_recalculate_worker(lock_fd) -> None:
     recalc_status["running"] = True
@@ -437,24 +405,20 @@ def run_batch_recalculate_worker(lock_fd) -> None:
         except Exception:
             pass
 
-
 @app.on_event("startup")
 async def startup_event() -> None:
     global main_loop
     main_loop = asyncio.get_running_loop()
     threading.Thread(target=kafka_listener, daemon=True).start()
 
-
 @app.get("/")
 async def get_home():
     with open(os.path.join(BASE_DIR, "index.html"), "r", encoding="utf-8") as f:
         return HTMLResponse(f.read())
 
-
 @app.get("/favicon.ico")
 async def favicon():
     return Response(status_code=204)
-
 
 @app.post("/client-log")
 async def client_log(request: Request):
@@ -462,12 +426,9 @@ async def client_log(request: Request):
     print(f"[CLIENT-ERR] {data}", flush=True)
     return {"ok": True}
 
-
 @app.get("/api/streams")
 async def api_streams():
-    """Devuelve estado en vivo, sesiones y ranking Flink de todos los canales (usado por frontend y frame_producer)."""
     return {"channels": build_channels_snapshot(), "ts": time.time()}
-
 
 @app.post("/api/streams/{channel}/start")
 async def api_stream_start(channel: str, request: Request):
@@ -480,7 +441,6 @@ async def api_stream_start(channel: str, request: Request):
     state = await start_stream_session(channel, streamer)
     return {"ok": True, "stream": state}
 
-
 @app.post("/api/streams/{channel}/stop")
 async def api_stream_stop(channel: str, request: Request):
     if channel not in channels_state:
@@ -491,10 +451,8 @@ async def api_stream_stop(channel: str, request: Request):
     await end_stream_session(channel, reason=reason, forced=False)
     return {"ok": True}
 
-
 @app.get("/api/metrics")
 async def api_metrics():
-    """Lee el archivo metrics.json generado atomicamente por Spark Batch sobre YARN."""
     running = is_batch_locked()
     no_cache = {"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0"}
     if not os.path.isfile(METRICS_FILE):
@@ -523,10 +481,8 @@ async def api_metrics():
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Error leyendo metrics.json: {exc}")
 
-
 @app.post("/api/metrics/recalculate")
 async def api_metrics_recalculate():
-    """Lanza un recalculo manual de Spark Batch protegido por flock para evitar solapamiento en YARN."""
     if recalc_status["running"]:
         raise HTTPException(
             status_code=409,
@@ -555,10 +511,8 @@ async def api_metrics_recalculate():
         headers={"Cache-Control": "no-store"},
     )
 
-
 @app.api_route("/webrtc/{channel}/{mode:path}", methods=["POST", "PATCH", "DELETE", "OPTIONS"])
 async def proxy_webrtc(channel: str, mode: str, request: Request):
-    """Proxy inverso WHIP/WHEP hacia MediaMTX local (evita Mixed Content bajo HTTPS/cloudflared)."""
     if channel in channels_state and mode.startswith("whip") and request.method == "POST":
         st = channels_state[channel]
         if st["blocked_until"] > time.time():
@@ -597,7 +551,6 @@ async def proxy_webrtc(channel: str, mode: str, request: Request):
         headers=resp_headers,
     )
 
-
 @app.websocket("/ws/{channel}/{user}")
 async def websocket_endpoint(ws: WebSocket, channel: str, user: str):
     if channel not in rooms:
@@ -624,7 +577,6 @@ async def websocket_endpoint(ws: WebSocket, channel: str, user: str):
             "iso_time": utc_iso(),
         })
 
-    # Enviar estado actual de canales inmediatamente a todos
     await broadcast_channels_update()
 
     try:
@@ -632,7 +584,6 @@ async def websocket_endpoint(ws: WebSocket, channel: str, user: str):
             text = (await ws.receive_text()).strip()
             if not text:
                 continue
-            # Solo permitir chatear si el canal tiene transmision en vivo activa
             if not channels_state[channel]["is_live"]:
                 await ws.send_json({
                     "event_type": "system",

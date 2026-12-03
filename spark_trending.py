@@ -34,7 +34,6 @@ def main():
         .withColumn("event_time", current_timestamp())
     )
 
-    # 1. Guardar todos los eventos de viewers en HDFS distribuido (usa fs.defaultFS de EMR)
     hdfs_query = (
         events_df.writeStream
         .format("json")
@@ -45,7 +44,6 @@ def main():
         .start()
     )
 
-    # 2. Calcular Top Canales en ventanas de 1 minuto (Real-Time Analytics)
     trending_df = (
         events_df
         .filter(col("action") == "join")

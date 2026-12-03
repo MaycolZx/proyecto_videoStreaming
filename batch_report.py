@@ -82,9 +82,7 @@ SCHEMA_VIDEO_ALERTS = StructType([
     StructField("iso_time", StringType(), True),
 ])
 
-
 def safe_read_json(spark: SparkSession, path: str, schema: StructType):
-    """Lee archivos JSON comprometidos en HDFS ignorando archivos .inprogress y directorios vacios."""
     try:
         df = (
             spark.read.schema(schema)
@@ -92,22 +90,18 @@ def safe_read_json(spark: SparkSession, path: str, schema: StructType):
             .option("pathGlobFilter", "[!.]*")
             .json(path)
         )
-        # Forzar validacion ligera
         _ = df.take(1)
         return df
     except Exception:
         return spark.createDataFrame([], schema)
 
-
 def write_metrics_atomically(payload: dict) -> None:
-    """Escribe en metrics_tmp.json y renombra atomicamente a metrics.json (POSIX os.replace)."""
     os.makedirs(os.path.dirname(os.path.abspath(METRICS_FILE)), exist_ok=True)
     with open(METRICS_TMP_FILE, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
         f.flush()
         os.fsync(f.fileno())
     os.replace(METRICS_TMP_FILE, METRICS_FILE)
-
 
 def main() -> None:
     spark = (
@@ -125,7 +119,6 @@ def main() -> None:
     df_mal = safe_read_json(spark, HDFS_CHAT_MALICIOUS, SCHEMA_CHAT_MALICIOUS).cache()
     df_alerts = safe_read_json(spark, HDFS_VIDEO_ALERTS, SCHEMA_VIDEO_ALERTS).cache()
 
-    # 1. Consolidar sesiones por session_id (inicio, fin, duracion y cortes forzados)
     df_sessions = (
         df_sessions_raw.filter(F.col("session_id").isNotNull())
         .groupBy("session_id")
@@ -146,7 +139,6 @@ def main() -> None:
         .cache()
     )
 
-    # 2. Calcular pico y promedio de espectadores concurrentes por session_id usando ventanas Spark SQL
     df_v_clean = df_viewers.filter(
         F.col("session_id").isNotNull() & F.col("event_type").isin("viewer_join", "viewer_leave")
     )
@@ -165,7 +157,6 @@ def main() -> None:
         )
     )
 
-    # 3. Metricas por Streamer (tiempo total, sesiones, promedio/pico viewers, cortes por peligro)
     df_streamers_full = (
         df_sessions.join(df_session_viewers, on="session_id", how="left")
         .fillna({"peak_viewers": 0, "avg_concurrent": 0.0, "unique_session_viewers": 0})
@@ -180,7 +171,6 @@ def main() -> None:
         .orderBy(F.col("total_minutes").desc())
     )
 
-    # 4. Ranking historico de canales (visitas, viewers unicos, chat limpio/bloqueado, alertas)
     base_channels = spark.createDataFrame([(f"canal{i}",) for i in range(1, 11)], ["channel"])
     ch_viewers = (
         df_viewers.filter(F.col("event_type") == "viewer_join")
@@ -204,7 +194,6 @@ def main() -> None:
         .orderBy(F.col("total_joins").desc(), F.col("chat_clean").desc())
     )
 
-    # 5. Usuarios mas toxicos
     w_user_last = Window.partitionBy("user").orderBy(F.col("ts").desc_nulls_last())
     df_last_reason = (
         df_mal.withColumn("rn", F.row_number().over(w_user_last))
@@ -223,21 +212,18 @@ def main() -> None:
         .limit(20)
     )
 
-    # 6. Alertas recientes de violencia / peligro en video
     df_alerts_recent = (
         df_alerts.orderBy(F.col("ts").desc_nulls_last())
         .select("channel", "streamer", "category", "detector", "reason", "confidence", "iso_time", "ts")
         .limit(30)
     )
 
-    # Guardar tablas curadas en Parquet en HDFS para analitica/BI futura
     try:
         df_streamers_full.write.mode("overwrite").parquet(f"{HDFS_PARQUET_REPORTS}/streamers_summary")
         df_channels_ranking.write.mode("overwrite").parquet(f"{HDFS_PARQUET_REPORTS}/channels_ranking")
     except Exception as exc:
         print(f"[Batch][WARN] No se pudo guardar Parquet en HDFS: {exc}", flush=True)
 
-    # Recolectar resultados compactos al driver y escribir metrics.json atomicamente
     summary = {
         "total_sessions": int(df_sessions.count()),
         "total_viewer_joins": int(df_viewers.filter(F.col("event_type") == "viewer_join").count()),
@@ -261,7 +247,6 @@ def main() -> None:
     print(f"[Batch V2] Resumen: {json.dumps(summary)}", flush=True)
 
     spark.stop()
-
 
 if __name__ == "__main__":
     main()

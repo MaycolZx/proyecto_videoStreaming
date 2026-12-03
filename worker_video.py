@@ -15,20 +15,17 @@ import ultralytics.utils as ultra_utils
 import ultralytics.utils.torch_utils as ultra_torch_utils
 from ultralytics import YOLO
 
-# Parche para Amazon Linux 2023 (EMR 7.14): evita PermissionError al leer '/cpu.max' en ultralytics
 ultra_utils.cpu_threads = lambda *args, **kwargs: 2
 ultra_torch_utils.cpu_threads = lambda *args, **kwargs: 2
 
 KAFKA_BROKER = os.environ.get("KAFKA_BROKER", "localhost:9092")
 HDFS_VIDEO_ALERTS_DIR = "/kick-peru/raw/video_alerts"
 
-# Umbrales Detector 1 (YOLOv8n: objetos peligrosos fisicos)
 DANGEROUS_OBJECTS = {"knife", "scissors", "baseball bat"}
 YOLO_OBJ_CONF = 0.32
 PERSON_CLASH_IOU = 0.35
 MAX_FRAME_AGE_SECONDS = 12.0
 
-# Detector 2 (CLIP ViT-B/32 en CPU: escenas/actos violentos y armas de fuego)
 CLIP_MODEL_ID = os.environ.get("CLIP_MODEL_ID", "openai/clip-vit-base-patch32")
 DANGER_PROMPTS = [
     ("firearm", "Arma de fuego detectada en escena", "a person pointing or holding a handgun, pistol, rifle, or firearm weapon"),
@@ -48,7 +45,6 @@ SAFE_PROMPTS = [
     "a normal office desk, wall, ceiling, or harmless everyday objects",
 ]
 
-# Umbrales calibrados para minimizar falsos positivos en webcams/pantallas
 CLIP_INSTANT_TOP_PROB = 0.72
 CLIP_INSTANT_SUM_PROB = 0.80
 CLIP_CONFIRM_TOP_PROB = 0.42
@@ -57,10 +53,8 @@ CLIP_CLASH_SUM_PROB = 0.45
 
 ALERT_SESSION_COOLDOWN = 15.0
 
-
 def utc_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
-
 
 def compute_iou(box_a, box_b) -> float:
     x1 = max(box_a[0], box_b[0])
@@ -74,7 +68,6 @@ def compute_iou(box_a, box_b) -> float:
     area_b = max(0.0, box_b[2] - box_b[0]) * max(0.0, box_b[3] - box_b[1])
     union = area_a + area_b - inter
     return inter / union if union > 0 else 0.0
-
 
 def save_alert_to_hdfs_async(alert_data: dict) -> None:
     def _worker():
@@ -94,9 +87,7 @@ def save_alert_to_hdfs_async(alert_data: dict) -> None:
 
     threading.Thread(target=_worker, daemon=True).start()
 
-
 class ClipViolenceAnalyzer:
-    """Clasificador Zero-Shot de escenas violentas/peligrosas viable en CPU."""
 
     def __init__(self) -> None:
         self.enabled = False
@@ -151,12 +142,10 @@ class ClipViolenceAnalyzer:
             "label": label_es,
         }
 
-
 def main() -> None:
     print("[Worker Video V2] Cargando YOLOv8n...", flush=True)
     torch.set_num_threads(min(4, os.cpu_count() or 2))
     yolo = YOLO("yolov8n.pt")
-    # Warm-up de verificacion para confirmar inferencia CPU sin errores cgroup
     _dummy = np.zeros((160, 160, 3), dtype=np.uint8)
     _ = yolo(_dummy, verbose=False, device="cpu")
     print("[Worker Video V2] YOLOv8n verificado OK en CPU.", flush=True)
@@ -178,7 +167,6 @@ def main() -> None:
         group_id="video-violence-v2-group",
     )
 
-    # Control de confirmacion temporal (2 frames seguidos) y deduplicacion por sesion
     consecutive_hits = {}
     last_alert_by_session = {}
 
@@ -212,7 +200,6 @@ def main() -> None:
         if frame is None:
             continue
 
-        # 1. Etapa YOLOv8n: objetos peligrosos + deteccion de forcejeo (personas solapadas)
         try:
             results = yolo(frame, verbose=False, device="cpu")[0]
         except Exception as exc:
@@ -244,7 +231,6 @@ def main() -> None:
                         person_clash = True
                         break
 
-        # 2. Etapa CLIP CPU: clasificacion de escenas/actos violentos
         try:
             clip_res = clip_analyzer.analyze(frame)
         except Exception as exc:
@@ -257,7 +243,6 @@ def main() -> None:
             flush=True,
         )
 
-        # 3. Decision combinada (objeto peligroso inmediato O escena violenta confirmada)
         triggered = False
         detector = "yolov8n"
         category = "dangerous_object"
@@ -321,7 +306,6 @@ def main() -> None:
                 f"[ALERTA + CORTE] canal={channel} streamer={streamer} cat={category} -> {reason}",
                 flush=True,
             )
-
 
 if __name__ == "__main__":
     main()

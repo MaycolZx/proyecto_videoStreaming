@@ -1,5 +1,4 @@
 #!/bin/bash
-# Bucle seguro para ejecutar Spark Batch sobre YARN sin solapamiento (comparte flock con app.py)
 LOCK_FILE="${BATCH_LOCK_FILE:-/tmp/kick_batch.lock}"
 BASE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SLEEP_SEC="${BATCH_SLEEP_SECONDS:-120}"
@@ -8,7 +7,6 @@ export PYSPARK_PYTHON="${PYSPARK_PYTHON:-/usr/bin/python3}"
 
 echo "[Batch Loop] Iniciado (YARN + flock=$LOCK_FILE, descanso=${SLEEP_SEC}s)"
 
-# Esperar unos segundos iniciales para que HDFS y los workers terminen de levantar
 sleep 20
 
 while true; do
